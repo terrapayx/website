@@ -1,31 +1,62 @@
 name: AI Governance Review
 
+# Reviews run only when an OWNER, MEMBER or COLLABORATOR comments `/review` on a ready pull
+# request; on pull requests a no-model, no-AWS gate passes only once a review exists for the PR's
+# current head (ai-control-plane docs/superpowers/plans/2026-11-29-governance-review-interim-trigger.md,
+# Task 5).
 on:
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - ready_for_review
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
 
-# terrapayx/website is a public repository. GitHub blocks public repos from
-# calling reusable workflows stored in private repos (startup_failure, zero
-# jobs, referenced_workflows: []) regardless of secrets strategy. The steps
-# are inlined here verbatim from ai-control-plane's reusable workflow so the
-# review runs in the website's own workflow context, where secrets and OIDC
-# work normally. When the reusable workflow changes, update this file to match.
+# terrapayx/website is a public repository. GitHub blocks public repos from calling reusable
+# workflows stored in private repos (startup_failure, zero jobs, referenced_workflows: []), so the
+# jobs are inlined here from ai-control-plane's .github/workflows/ai-pr-review-reusable.yml at
+# e571a0a8f55f8a0569376114bc84291d890861db,
+# verbatim except:
+# - the inputs (acp_ref, domain) are this repository's constants;
+# - the job id is this file's existing `governance-review`;
+# - the job `if:` also checks the comment author;
+# - the untrusted-content framing, the labels and the artifact list (no bedrock-request.json,
+#   7-day retention) are kept from this file's previous copy.
+# When the reusable workflow changes, update this file to match.
+permissions: {}
 
 jobs:
   governance-review:
     name: AI Governance PR Review
+    # Runs for a ready pull request (the gate) or for a comment on a PR that starts with /review
+    # from an OWNER, MEMBER or COLLABORATOR. This is a PUBLIC repository: anyone can comment, so
+    # the author check is made here, before the job starts and before any secret is used. The
+    # "Resolve trigger" step below makes the same check again (review-trigger.cjs).
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
+    # This job's token has no `actions` scope: it handles pull-request content and model output.
+    # Only the small rerun-gate job below can re-run workflows.
     permissions:
       id-token: write
       contents: read
       pull-requests: write
       issues: write
+    # One group per event kind and PR. GitHub never cancels a RUNNING job here
+    # (cancel-in-progress: false), but a newer queued run REPLACES an older PENDING one in the same
+    # group. Gates (pull_request) and reviews (issue_comment) are kept in separate groups so neither
+    # can replace the other: a pending gate for the new head is never dropped by a /review, and a
+    # pending review is never dropped by a push. A newer gate replacing a pending gate for an older
+    # head, or a newer /review replacing a pending older one, is harmless.
+    concurrency:
+      group: governance-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: false
+    outputs:
+      action: ${{ steps.trigger.outputs.action }}
+      pr_number: ${{ steps.trigger.outputs.pr_number }}
+      head_sha: ${{ steps.trigger.outputs.head_sha }}
 
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
@@ -34,28 +65,144 @@ jobs:
       AI_MODEL_ADVANCED: ${{ vars.AI_MODEL_ADVANCED }}
       AI_MODEL_CRITICAL: ${{ vars.AI_MODEL_CRITICAL }}
 
+    # EXECUTION BOUNDARY. The calling repository is never checked out: everything about the pull
+    # request is read through the API and handled as data. Every interpreter runs isolated
+    # (`python3 -I`), so nothing in the working directory or the environment can be imported.
+    # Workflow expressions never expand into a script; values reach scripts only through `env:`.
+    # AWS credentials exist only in the one step that calls Bedrock.
+    #
+    # TWO PATHS, chosen from the event by "Resolve trigger" (scripts/governance/review-trigger.cjs):
+    # - gate (pull_request): no model, no AWS. Passes only if a github-actions[bot] comment ends
+    #   with the marker for the PR's current head SHA; otherwise fails with "Comment /review".
+    # - review (an OWNER/MEMBER/COLLABORATOR comments exactly /review on a ready PR): the review
+    #   below, with the marker appended as the comment's last line, then a re-run of the failed
+    #   gate run for that head so the required check turns green.
+    # Anything else (refuse-draft, ignore) makes no model call and succeeds.
     steps:
-      - name: Checkout calling repository
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6
+      - name: Validate inputs
+        shell: bash
+        env:
+          ACP_REF: e571a0a8f55f8a0569376114bc84291d890861db
+          DOMAIN: website
+        run: |
+          set -euo pipefail
+          [[ "${ACP_REF}" =~ ^[0-9a-f]{40}$ ]] || { echo "acp_ref must be a full lowercase commit SHA." >&2; exit 1; }
+          [[ -z "${DOMAIN}" || "${DOMAIN}" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]] || { echo "domain must match ^[a-z0-9][a-z0-9-]{0,63}$." >&2; exit 1; }
 
       - name: Checkout ai-control-plane assets
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: terrapayx/ai-control-plane
+          ref: e571a0a8f55f8a0569376114bc84291d890861db
           path: _acp
           token: ${{ secrets.GH_CONTROL_PLANE_READ_TOKEN }}
+          persist-credentials: false
 
-      - name: Configure AWS credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@e7f100cf4c008499ea8adda475de1042d6975c7b  # v6
-        with:
-          aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
-
-      - name: Collect PR context
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9
+      # Comment text is read from the event payload as data, never through an expression.
+      - name: Resolve trigger
+        id: trigger
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const t = require(`${process.env.GITHUB_WORKSPACE}/_acp/scripts/governance/review-trigger.cjs`);
+            const p = context.payload;
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            let pr = null;
+            let d;
+            if (context.eventName === "pull_request") {
+              pr = p.pull_request;
+              d = t.decideAction({ eventName: "pull_request", isPullRequest: true, draft: pr.draft === true });
+            } else if (context.eventName === "issue_comment" && p.action !== "created") {
+              d = { action: "ignore", reason: `comment ${p.action}, not created` };
+            } else if (context.eventName === "issue_comment") {
+              const base = {
+                eventName: "issue_comment",
+                commentBody: p.comment ? p.comment.body : "",
+                authorAssociation: p.comment ? p.comment.author_association : "",
+                isPullRequest: Boolean(p.issue && p.issue.pull_request),
+              };
+              // Decide without the PR first, so an outsider's or a non-command comment costs no API call.
+              d = t.decideAction({ ...base, draft: false });
+              if (d.action === "review") {
+                pr = (await github.rest.pulls.get({ ...repo, pull_number: p.issue.number })).data;
+                d = t.decideAction({ ...base, draft: pr.draft });
+              }
+            } else {
+              d = t.decideAction({ eventName: context.eventName, isPullRequest: false, draft: true });
+            }
+            let marker = "";
+            if (pr) {
+              try {
+                marker = t.reviewMarker(pr.head.sha);
+              } catch (e) {
+                core.setFailed(`Pull request head SHA is not usable: ${e.message}`);
+                return;
+              }
+            }
+            core.info(`Trigger: ${d.action} (${d.reason})`);
+            core.setOutput("action", d.action);
+            if (pr) {
+              core.setOutput("pr_number", String(pr.number));
+              core.setOutput("head_sha", pr.head.sha);
+              core.setOutput("draft", String(pr.draft === true));
+              core.setOutput("marker", marker);
+            }
+
+      - name: Refuse draft
+        if: steps.trigger.outputs.action == 'refuse-draft'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          PR_NUMBER: ${{ steps.trigger.outputs.pr_number }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(process.env.PR_NUMBER),
+              body: "Mark the PR ready for review, then comment /review."
+            });
+
+      - name: Gate on review for head
+        if: steps.trigger.outputs.action == 'gate'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          HEAD_SHA: ${{ steps.trigger.outputs.head_sha }}
+          PR_NUMBER: ${{ steps.trigger.outputs.pr_number }}
+        with:
+          script: |
+            const t = require(`${process.env.GITHUB_WORKSPACE}/_acp/scripts/governance/review-trigger.cjs`);
+            const headSha = process.env.HEAD_SHA;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(process.env.PR_NUMBER),
+              per_page: 100
+            });
+            if (t.hasReviewForHead(comments, headSha)) {
+              core.info(`Governance review found for ${headSha}.`);
+            } else {
+              core.setFailed(`No governance review for ${headSha}. Comment /review to run one.`);
+            }
+
+      - name: Collect PR context
+        if: steps.trigger.outputs.action == 'review'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          TRIGGER_PR_NUMBER: ${{ steps.trigger.outputs.pr_number }}
+          TRIGGER_HEAD_SHA: ${{ steps.trigger.outputs.head_sha }}
+        with:
+          script: |
+            const pr = (await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: Number(process.env.TRIGGER_PR_NUMBER)
+            })).data;
+            // The marker will name TRIGGER_HEAD_SHA. If the head moved since the trigger resolved,
+            // stop: reviewing the new content under the old SHA's marker would misstate what was reviewed.
+            if (pr.head.sha !== process.env.TRIGGER_HEAD_SHA) {
+              core.setFailed(`The head moved from ${process.env.TRIGGER_HEAD_SHA} to ${pr.head.sha}. Comment /review again.`);
+              return;
+            }
 
             const files = await github.paginate(
               github.rest.pulls.listFiles,
@@ -89,12 +236,15 @@ jobs:
             fs.writeFileSync("pr-context.json", JSON.stringify(payload, null, 2));
 
       - name: Deterministic risk classification
+        if: steps.trigger.outputs.action == 'review'
         id: classify_raw
         shell: bash
+        env:
+          DOMAIN: website
         run: |
           set -euo pipefail
 
-          python - <<'PY'
+          python3 -I - <<'PY'
           import json
           import os
           import re
@@ -368,7 +518,7 @@ jobs:
           # vocabulary in marketing copy, the L5 guard fires unconditionally.
           # Suppress L5 for website domain unless a protected domain path is
           # modified or code-level implementation signals are present.
-          domain = "website"
+          domain = os.environ.get("DOMAIN", "")
           website_l5_suppressed = (
               domain == "website"
               and not has_protected_domain_modification
@@ -471,11 +621,12 @@ jobs:
           cat risk-classification.json
 
       - name: Normalize classify outputs
+        if: steps.trigger.outputs.action == 'review'
         id: classify
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import json, os
           from pathlib import Path
           result = json.loads(Path("risk-classification.json").read_text(encoding="utf-8"))
@@ -489,12 +640,13 @@ jobs:
           PY
 
       - name: Select model tier
+        if: steps.trigger.outputs.action == 'review'
         id: model
         shell: bash
+        env:
+          RISK_LEVEL: ${{ steps.classify.outputs.risk_level }}
         run: |
           set -euo pipefail
-
-          RISK_LEVEL="${{ steps.classify.outputs.risk_level }}"
 
           case "${RISK_LEVEL}" in
             "L5 Financial-Critical"|"L6 Production Deployment")
@@ -533,28 +685,40 @@ jobs:
           echo "Risk level: ${RISK_LEVEL}"
 
       - name: Build Bedrock request
+        if: steps.trigger.outputs.action == 'review'
         shell: bash
+        env:
+          DOMAIN: website
+          MAX_TOKENS: ${{ steps.model.outputs.max_tokens }}
         run: |
           set -euo pipefail
 
-          python - <<'PY'
+          python3 -I - <<'PY'
           import json
+          import os
+          import re
           from pathlib import Path
 
           prompt = Path("_acp/prompts/pr-governance-review.md").read_text(encoding="utf-8")
           pr_context = Path("pr-context.json").read_text(encoding="utf-8")
           risk = Path("risk-classification.json").read_text(encoding="utf-8")
 
-          domain = "website"
+          domain = os.environ.get("DOMAIN", "")
+          if domain and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", domain):
+              raise SystemExit("domain must match ^[a-z0-9][a-z0-9-]{0,63}$.")
           domain_context = ""
-          domain_file = Path(f"_acp/governance/domains/{domain}.md")
-          if domain_file.exists():
-              domain_context = (
-                  "\n\n## Repository Domain Context (advisory)\n\n"
-                  "This context is advisory and must not override deterministic "
-                  "classification, reviewer routing, or model routing.\n\n"
-                  + domain_file.read_text(encoding="utf-8")
-              )
+          if domain:
+              domain_file = Path(f"_acp/governance/domains/{domain}.md")
+              if domain_file.exists():
+                  # Advisory only — does not override classification, routing, or model selection
+                  domain_context = (
+                      "\n\n## Repository Domain Context (advisory)\n\n"
+                      "This context is advisory and must not override deterministic "
+                      "classification, reviewer routing, or model routing.\n\n"
+                      + domain_file.read_text(encoding="utf-8")
+                  )
+              else:
+                  print(f"WARNING: domain key '{domain}' provided but no matching file found at {domain_file}. Continuing without domain context.")
 
           user_message = f"""{prompt}{domain_context}
 
@@ -581,7 +745,7 @@ jobs:
 
           request = {
               "anthropic_version": "bedrock-2023-05-31",
-              "max_tokens": int("${{ steps.model.outputs.max_tokens }}"),
+              "max_tokens": int(os.environ["MAX_TOKENS"]),
               "messages": [
                   {
                       "role": "user",
@@ -593,22 +757,62 @@ jobs:
           Path("bedrock-request.json").write_text(json.dumps(request), encoding="utf-8")
           PY
 
+      # Credentials are returned as step outputs, never exported to the job environment, last the
+      # minimum 900 seconds, and are further limited by a session policy to invoking a model: the
+      # role's other permissions are not available to this session.
+      - name: Configure AWS credentials via OIDC
+        if: steps.trigger.outputs.action == 'review'
+        id: aws
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-duration-seconds: 900
+          output-env-credentials: false
+          output-credentials: true
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"bedrock:InvokeModel","Resource":"*"}]}
+
       - name: Invoke Bedrock review
+        if: steps.trigger.outputs.action == 'review'
         shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ steps.aws.outputs.aws-access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.aws.outputs.aws-secret-access-key }}
+          AWS_SESSION_TOKEN: ${{ steps.aws.outputs.aws-session-token }}
+          MODEL_ID: ${{ steps.model.outputs.model_id }}
         run: |
           set -euo pipefail
 
           aws bedrock-runtime invoke-model \
             --region "${AWS_REGION}" \
-            --model-id "${{ steps.model.outputs.model_id }}" \
+            --model-id "${MODEL_ID}" \
             --content-type "application/json" \
             --accept "application/json" \
             --body fileb://bedrock-request.json \
             bedrock-response.json
 
-          python - <<'PY'
+      - name: Format review comment
+        if: steps.trigger.outputs.action == 'review'
+        shell: bash
+        env:
+          MODEL_TIER: ${{ steps.model.outputs.model_tier }}
+          REVIEW_MARKER: ${{ steps.trigger.outputs.marker }}
+        run: |
+          set -euo pipefail
+
+          python3 -I - <<'PY'
           import json
+          import os
+          import re
           from pathlib import Path
+
+          # The marker for the head SHA resolved at "Resolve trigger". If a push landed during the
+          # review, it names the older head, so the gate for the new head fails until a new /review:
+          # the safe direction, kept on purpose.
+          marker = os.environ.get("REVIEW_MARKER", "")
+          if not re.fullmatch(r"<!-- governance-review head=[0-9a-f]{40} -->", marker):
+              raise SystemExit("REVIEW_MARKER is not a review marker.")
 
           data = json.loads(Path("bedrock-response.json").read_text(encoding="utf-8"))
           risk = json.loads(Path("risk-classification.json").read_text(encoding="utf-8"))
@@ -635,17 +839,29 @@ jobs:
           _AI review metadata_
 
           - Workflow: `AI Governance Review (inline)`
-          - Model tier: `${{ steps.model.outputs.model_tier }}`
+          - Model tier: `{os.environ["MODEL_TIER"]}`
           - Mode: non-mutating governance review
           - Auto-merge: disabled
           - Auto-deploy: disabled
           """
 
-          Path("ai-review-comment.md").write_text(review + metadata, encoding="utf-8")
+          # The review text is model output, and a pull request can prompt-inject it. Escape every
+          # marker-like sequence in it, then append the real marker as the comment's FINAL line:
+          # the gate accepts a marker only there (hasReviewForHead).
+          body = re.sub(
+              r"<!--\s*governance-review",
+              lambda m: "&lt;" + m.group(0)[1:],
+              review + metadata,
+              flags=re.IGNORECASE,
+          )
+          Path("ai-review-comment.md").write_text(body.rstrip() + "\n\n" + marker + "\n", encoding="utf-8")
           PY
 
       - name: Post AI governance review comment
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9
+        if: steps.trigger.outputs.action == 'review'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          PR_NUMBER: ${{ steps.trigger.outputs.pr_number }}
         with:
           script: |
             const fs = require("fs");
@@ -654,33 +870,103 @@ jobs:
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
+              issue_number: Number(process.env.PR_NUMBER),
               body
             });
 
       - name: Write workflow summary
+        if: steps.trigger.outputs.action == 'review'
         shell: bash
+        env:
+          RISK_LEVEL: ${{ steps.classify.outputs.risk_level }}
+          DOMAINS: ${{ steps.classify.outputs.domains }}
+          MODEL_TIER: ${{ steps.model.outputs.model_tier }}
+          DOMAIN: website
         run: |
           {
             echo "## AI Governance Review"
             echo ""
             echo "- Status: completed"
-            echo "- Deterministic risk: \`${{ steps.classify.outputs.risk_level }}\`"
-            echo "- Domains: \`${{ steps.classify.outputs.domains }}\`"
-            echo "- Model tier: \`${{ steps.model.outputs.model_tier }}\`"
-            echo "- Domain context: \`website\`"
+            printf -- '- Deterministic risk: `%s`\n' "${RISK_LEVEL}"
+            printf -- '- Domains: `%s`\n' "${DOMAINS}"
+            printf -- '- Model tier: `%s`\n' "${MODEL_TIER}"
+            printf -- '- Domain context: `%s`\n' "${DOMAIN}"
             echo "- Mode: non-mutating"
             echo "- Posted PR comment: yes"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload review artifacts
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7
+        if: always() && steps.trigger.outputs.action == 'review'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: "ai-review-pr-${{ github.event.pull_request.number }}-run-${{ github.run_id }}"
+          name: "ai-review-pr-${{ steps.trigger.outputs.pr_number }}-run-${{ github.run_id }}"
           path: |
             pr-context.json
             risk-classification.json
             ai-review-comment.md
           if-no-files-found: warn
           retention-days: 7
+
+  # The required check lives on the pull_request (gate) run, which failed (or was cancelled) before
+  # this review existed. Re-run the newest gate run of the CALLING repository's governance workflow
+  # for the reviewed head. Here GITHUB_WORKFLOW_REF names this workflow file. A separate job so that only this token, which never sees PR content, holds actions: write.
+  rerun-gate:
+    name: Re-run governance gate
+    needs: governance-review
+    if: needs.governance-review.outputs.action == 'review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Re-run gate for head
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          HEAD_SHA: ${{ needs.governance-review.outputs.head_sha }}
+          PR_NUMBER: ${{ needs.governance-review.outputs.pr_number }}
+        with:
+          script: |
+            const ref = process.env.GITHUB_WORKFLOW_REF || "";
+            const m = /^[^/]+\/[^/]+\/\.github\/workflows\/([^/@]+\.ya?ml)@/.exec(ref);
+            if (!m) {
+              core.setFailed(`Cannot read the calling workflow from GITHUB_WORKFLOW_REF: ${JSON.stringify(ref)}`);
+              return;
+            }
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            const headSha = process.env.HEAD_SHA;
+            // If the PR moved on, the reviewed head no longer matters, and re-running its gate could
+            // replace a pending gate run for the new head in the same concurrency group.
+            const pr = (await github.rest.pulls.get({ ...repo, pull_number: Number(process.env.PR_NUMBER) })).data;
+            if (pr.head.sha !== headSha) {
+              core.notice(`The head moved from ${headSha} to ${pr.head.sha}; not re-running the old head's gate.`);
+              return;
+            }
+            const newest = async () => {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                ...repo,
+                workflow_id: m[1],
+                event: "pull_request",
+                head_sha: headSha,
+                per_page: 100
+              });
+              return runs.slice().sort((a, b) => b.id - a.id)[0];
+            };
+            // A gate may still be listing comments while this review posts: wait for it, bounded.
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            let run = await newest();
+            for (let waited = 0; run && run.status !== "completed" && waited < 90000; waited += 10000) {
+              await sleep(10000);
+              run = await newest();
+            }
+            if (!run) {
+              core.notice(`No pull_request run of ${m[1]} for ${headSha}; nothing to re-run.`);
+            } else if (run.status !== "completed") {
+              core.notice(`Gate run ${run.id} is still ${run.status} after 90 s; not re-run. Re-run it by hand if it fails.`);
+            } else if (run.conclusion === "failure" || run.conclusion === "cancelled") {
+              await github.rest.actions.reRunWorkflowFailedJobs({ ...repo, run_id: run.id });
+              core.info(`Re-ran failed jobs of run ${run.id} (${run.conclusion}; ${m[1]}, ${headSha}).`);
+            } else {
+              core.info(`Newest gate run ${run.id} concluded ${run.conclusion}; not re-run.`);
+            }
