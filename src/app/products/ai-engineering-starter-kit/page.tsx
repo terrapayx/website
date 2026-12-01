@@ -365,7 +365,9 @@ export default function AiEngineeringStarterKitPage() {
           </div>
           {/* RI-2: "delivered electronically after purchase — there is nothing to ship" read as
               immediate. The actual process (FRPE-001 delivery runbook) sends the package after
-              payment verification. Founder's formulation, 2026-07-27.
+              payment verification. Founder's formulation, 2026-07-27. DEA-1B (2026-12): sending
+              became automatic, so "we confirm you received it" was dropped (nothing confirms
+              receipt); Founder chose to keep stating no timeframe (T2-a).
 
               Deliberately states no delivery timeframe. SPV-1 measured settlement once, at two
               days, and recorded that n = 1 is not an expectation. A supportable timing promise
@@ -374,8 +376,8 @@ export default function AiEngineeringStarterKitPage() {
               derived from a single measurement. */}
           <p className="text-base leading-relaxed" style={{ color: textMuted }}>
             One payment. A permanent licence to use v1.0 of the kit and its templates, under our
-            Terms. Digital delivery begins after payment verification — the kit is sent to you by
-            email, and we confirm you received it.
+            Terms. Digital delivery begins after payment verification — the kit is sent to you
+            automatically by email.
           </p>
           <PrimaryCta />
           {!ctaConfigured && (

@@ -31,7 +31,7 @@ export default function TermsPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="30 July 2026"
+      updated="1 December 2026"
       intro="These terms govern the purchase and use of products sold on this site. They are short because we sell one thing."
     >
       <LegalSection heading="Who you are contracting with">
@@ -66,8 +66,9 @@ export default function TermsPage(): React.JSX.Element {
           — a documentation package, sold for a one-time payment of USD 299.
         </p>
         <p>
-          &ldquo;Lifetime access to v1.0&rdquo; means exactly what it says: you receive version 1.0
-          of the kit and its templates, and you keep them indefinitely. It is{' '}
+          &ldquo;Lifetime access to v1.0&rdquo; means exactly what it says: you receive the current
+          release of version 1.0 of the kit and its templates (today, 1.0.1), and you keep them
+          indefinitely. It is{' '}
           <strong style={{ color: strong }}>not</strong> a subscription, and it does not entitle you
           to future major versions, to support, or to consulting time. If we release a v2.0 we may
           offer it separately.
@@ -97,18 +98,16 @@ export default function TermsPage(): React.JSX.Element {
 
       <LegalSection heading="Delivery">
         <p>
-          The kit is delivered by email to the address you provide at checkout, after payment is
-          verified. We confirm that you received it.
+          The kit is delivered automatically by email, as a zip attachment, to the address you
+          provide at checkout, once your payment is verified. The email comes from
+          labs@terrapayx.com and quotes your payment reference.
         </p>
         <LegalNote>
-          Delivery is currently performed by a person rather than automatically. We are not
-          promising a delivery time in hours, because we do not yet have enough completed orders to
-          support such a promise — and stating one we could not stand behind is worse than stating
-          none. If your kit has not arrived and you are wondering, email{' '}
+          If it has not arrived, check your spam folder, then email{' '}
           <a href="mailto:labs@terrapayx.com" style={{ color: accent }}>
             labs@terrapayx.com
-          </a>{' '}
-          and you will get a human reply.
+          </a>
+          . A person will check the order and send it again.
         </LegalNote>
         <p>
           If we cannot deliver at all, you get a full refund. See the{' '}
