@@ -35,7 +35,7 @@ export default function PrivacyPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="30 July 2026"
+      updated="1 December 2026"
       intro="This describes what we collect, why we collect it, how long we keep it, and how to have it removed. It is written to be checked against what the site actually does."
     >
       <LegalSection heading="Who we are">
@@ -75,8 +75,7 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>We never receive or store your card details.</strong>{' '}
           Stripe processes the payment and returns to us the information we need to fulfil the
           order — your email address, the amount, and identifiers for the purchase. We use your
-          email address for one purpose: to deliver the product you bought and to confirm you
-          received it.
+          email address for one purpose: to deliver the product you bought.
         </p>
         <p>
           Stripe is an independent controller of the payment data it collects. Their handling is
@@ -91,20 +90,31 @@ export default function PrivacyPage(): React.JSX.Element {
           billing address, the time and the version of our Terms you accepted at checkout, and
           Stripe&apos;s identifiers for the checkout session and payment. It does not store your
           name, email address or card details. We use it to record and reconcile the purchase and to
-          handle refunds and disputes.
+          handle refunds and disputes. We also keep a record that the purchase entitles you to the
+          kit: identifiers, its status, the kit version and the time. It contains no name or email
+          address.
         </p>
         <p>
-          <strong style={{ color: '#E2EBF8' }}>Our mailbox.</strong> To deliver the kit, we read
-          your email address from Stripe and send the kit from our mailbox. That email, and anything
-          you write to us, stays in the mailbox. We use it to deliver, to confirm you received the
-          kit, and to answer support and refund requests.
+          <strong style={{ color: '#E2EBF8' }}>Sending you the kit.</strong> Stripe&apos;s payment
+          notification includes your email address. Our system passes it once to Amazon Simple
+          Email Service (Amazon SES, part of Amazon Web Services, in the United States) as the
+          recipient of the delivery email. Our system does not store it. Amazon SES processes it to
+          send that one message, under the safeguards described in &ldquo;Where it is stored&rdquo;
+          below.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>Our mailbox.</strong> The delivery email is not
+          copied to our mailbox. If you reply to it or write to us, your message stays in our
+          mailbox. We use it to answer support and refund requests.
         </p>
         <p>
           <strong style={{ color: '#E2EBF8' }}>Service logs.</strong> Our servers and firewall
           record technical details of each request: the IP address, the browser&apos;s user-agent,
           the address requested (which can include a payment-link identifier) and the time. When our
           system processes a payment notification from Stripe, it also logs Stripe&apos;s checkout
-          session and payment identifiers. We use these logs to keep the service secure, to prevent
+          session and payment identifiers. When it sends the kit, our system also logs the order and
+          entitlement identifiers, the kit version and the email service&apos;s message identifier.
+          It never logs your email address. We use these logs to keep the service secure, to prevent
           abuse and to investigate faults.
         </p>
       </LegalSection>
