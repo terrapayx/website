@@ -84,10 +84,6 @@ export default function PrivacyPage(): React.JSX.Element {
         </p>
       </LegalSection>
 
-      {/* Added 2026-11-29 to describe the data categories observed in our own systems (order
-          records, mailbox, service logs). Descriptive only: it makes no compliance claim.
-          TODO(Founder): state retention periods for the order record, the mailbox and the
-          service logs once they are confirmed; do not state a period that has not been set. */}
       <LegalSection heading="Records and logs we keep about a purchase">
         <p>
           <strong style={{ color: '#E2EBF8' }}>Our order record.</strong> When Stripe tells us a
