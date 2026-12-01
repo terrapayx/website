@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'AI Engineering System Starter Kit — Terra Pay X',
     description:
-      'Adopt governed, AI-assisted software delivery in 30 days. Risk tiers, review routing, and operational guardrails — packaged. Founding-customer price USD 299.',
+      'A 30-day plan for adopting governed, AI-assisted software delivery. Risk tiers, review routing, and operational guardrails — packaged. Founding-customer price USD 299.',
     url: 'https://terrapayx.com/products/ai-engineering-starter-kit',
   },
 };
@@ -70,7 +70,7 @@ const included = [
   },
   {
     title: '30-Day Adoption Plan',
-    body: 'A week-by-week rollout plan with goals, activities, deliverables, and success metrics — from zero to an operating, audited system.',
+    body: 'A week-by-week rollout plan with goals, activities, deliverables, and success metrics, designed to take a team to a working, reviewable governance process.',
   },
 ];
 
@@ -343,8 +343,8 @@ export default function AiEngineeringStarterKitPage() {
             ))}
           </div>
           <p className="text-sm leading-relaxed text-center max-w-2xl mx-auto mt-10" style={{ color: textMuted }}>
-            No prior AI-governance program is assumed. The kit takes a team from zero to an
-            operating, audited system in 30 days.
+            No prior AI-governance program is assumed. The 30-day plan is designed to take a team
+            to a working, reviewable governance process; results depend on your team and context.
           </p>
         </div>
       </section>
@@ -373,9 +373,9 @@ export default function AiEngineeringStarterKitPage() {
               commitment — a commitment is a decision, not an observation, and must not be
               derived from a single measurement. */}
           <p className="text-base leading-relaxed" style={{ color: textMuted }}>
-            One payment. Lifetime access to v1.0 of the kit and its templates. Digital delivery
-            begins after payment verification — the kit is sent to you by email, and we confirm
-            you received it.
+            One payment. A permanent licence to use v1.0 of the kit and its templates, under our
+            Terms. Digital delivery begins after payment verification — the kit is sent to you by
+            email, and we confirm you received it.
           </p>
           <PrimaryCta />
           {!ctaConfigured && (

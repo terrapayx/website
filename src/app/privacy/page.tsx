@@ -84,6 +84,31 @@ export default function PrivacyPage(): React.JSX.Element {
         </p>
       </LegalSection>
 
+      <LegalSection heading="Records and logs we keep about a purchase">
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>Our order record.</strong> When Stripe tells us a
+          payment succeeded, our system stores the amount and currency, the country from your
+          billing address, the time and the version of our Terms you accepted at checkout, and
+          Stripe&apos;s identifiers for the checkout session and payment. It does not store your
+          name, email address or card details. We use it to record and reconcile the purchase and to
+          handle refunds and disputes.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>Our mailbox.</strong> To deliver the kit, we read
+          your email address from Stripe and send the kit from our mailbox. That email, and anything
+          you write to us, stays in the mailbox. We use it to deliver, to confirm you received the
+          kit, and to answer support and refund requests.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>Service logs.</strong> Our servers and firewall
+          record technical details of each request: the IP address, the browser&apos;s user-agent,
+          the address requested (which can include a payment-link identifier) and the time. When our
+          system processes a payment notification from Stripe, it also logs Stripe&apos;s checkout
+          session and payment identifiers. We use these logs to keep the service secure, to prevent
+          abuse and to investigate faults.
+        </p>
+      </LegalSection>
+
       <LegalSection heading="What we collect when you browse">
         <p>
           We run our own measurement, on our own infrastructure. It exists to answer one question:
