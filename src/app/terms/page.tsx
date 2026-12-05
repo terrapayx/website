@@ -31,7 +31,7 @@ export default function TermsPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="1 December 2026"
+      updated="5 December 2026"
       intro="These terms govern the purchase and use of products sold on this site. They are short because we sell one thing."
     >
       <LegalSection heading="Who you are contracting with">
@@ -75,24 +75,51 @@ export default function TermsPage(): React.JSX.Element {
         </p>
       </LegalSection>
 
+      {/* LC-1 TAX-1/2 (Niko, 2026-12-05): EU/UK consumers are excluded; EU/UK businesses buy
+          with a VAT number. Enforced at checkout (merchant-platform #124): the pay page asks
+          the country, and in these places individual or business; a held order is not
+          delivered. Wording approved by Niko 2026-12-05 (D4). */}
+      <LegalSection heading="Who can buy">
+        <p>
+          You can buy the kit from anywhere, with one exception: it is{' '}
+          <strong style={{ color: strong }}>
+            not available to consumers in the European Union, the United Kingdom, Monaco or the
+            Isle of Man
+          </strong>
+          . Businesses there can buy it, but must give their VAT number at checkout. We then sell
+          to them without charging VAT, and the business accounts for VAT itself under the reverse
+          charge.
+        </p>
+        <p>
+          At checkout we ask for your country, and in those places whether you are buying as an
+          individual or as a business. Please answer accurately.
+        </p>
+        <p>
+          If we receive an order from one of those places without a matching VAT number, we will
+          not send the kit. We will email you, and you can either buy again as a business with your
+          VAT number (we then refund the first payment in full) or have your payment refunded in
+          full.
+        </p>
+      </LegalSection>
+
       <LegalSection heading="Payment">
-        {/* The previous wording said tax "may apply where you are; you are
+        {/* The earlier wording said tax "may apply where you are; you are
             responsible for that". A legal review flagged that as likely
             unenforceable: for B2C sales of digital content into the EU and UK the
             obligation sits with the seller from the first sale, with no
             registration threshold, and cannot be shifted to the consumer by
             contract.
-            It has been narrowed rather than replaced. The obvious replacement —
-            "tax is calculated and added at checkout" — would be worse, because
-            checkout.service.ts sets no `automatic_tax` and nothing is collected in
-            any jurisdiction today. Stating something incomplete is a better
-            failure than stating something false.
-            BLOCKING for EU/UK sales, not for publishing this page: the tax
-            position needs an indirect-tax specialist, and this paragraph should be
-            rewritten to describe whatever is actually implemented. */}
+            Since LC-1 (Niko, 2026-12-05) EU/UK consumers are excluded (see "Who
+            can buy"; enforced at checkout, merchant-platform #124), and EU/UK
+            business sales carry no VAT: they are reverse-charged, the business
+            accounting for VAT itself. checkout.service.ts still sets no
+            `automatic_tax` and no tax is added at checkout anywhere, which this
+            paragraph now states. */}
         <p>
           Payments are processed by Stripe. Prices are shown in US dollars and are exclusive of any
-          applicable tax. Your order is accepted when payment is confirmed.
+          applicable tax. We do not add tax at checkout. Business buyers in the EU, UK, Monaco and the
+          Isle of Man account for VAT themselves under the reverse charge. Your order is accepted
+          when payment is confirmed.
         </p>
       </LegalSection>
 
