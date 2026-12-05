@@ -379,6 +379,11 @@ export default function AiEngineeringStarterKitPage() {
             Terms. Digital delivery begins after payment verification — the kit is sent to you
             automatically by email.
           </p>
+          {/* LC-1 TAX-1/2 D4 (Niko approved 2026-12-05). Monaco and the Isle of Man are left out
+              here for brevity; they are in the Terms ("Who can buy") and enforced at checkout. */}
+          <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
+            Not available to consumers in the EU or UK. Businesses there can buy with a VAT number.
+          </p>
           <PrimaryCta />
           {!ctaConfigured && (
             <p className="text-xs leading-relaxed max-w-md" style={{ color: textMuted }}>
