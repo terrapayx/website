@@ -215,7 +215,7 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>legitimate interests</strong> for understanding
           whether the site works (an interest we have limited by collecting no cookies, no
           third-party trackers, and no directly identifying information), for keeping the service
-          secure (service logs), and for contacting people in a professional role about a relevant
+          secure (service logs), for contacting people in a professional role about a relevant
           product (see &ldquo;People we contact&rdquo;), and for keeping a do-not-contact list so
           that we honour objections.
         </p>
