@@ -232,8 +232,10 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>Browsing measurement</strong> is kept for 26 months and then
           deleted automatically.
         </p>
+        {/* PENDING Niko's approval (Marcus, 2026-12-06): "(see below)" in the draft corrected to
+            "(see above)"; the "People we contact" section is above this one. */}
         <p>
-          <strong style={{ color: '#E2EBF8' }}>People we contact</strong> (see below): the contact record is kept
+          <strong style={{ color: '#E2EBF8' }}>People we contact</strong> (see above): the contact record is kept
           for 12 months after our last contact, or until you object.
         </p>
       </LegalSection>
