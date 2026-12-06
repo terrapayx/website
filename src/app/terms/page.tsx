@@ -61,8 +61,8 @@ export default function TermsPage(): React.JSX.Element {
         </p>
         <p>
           &ldquo;Lifetime access to v1.0&rdquo; means exactly what it says: you receive the current
-          release of version 1.0 of the kit and its templates (today, 1.0.1), and you keep them
-          indefinitely. It is{' '}
+          release of version 1.0 of the kit and its templates (the exact version is shown in the
+          kit&apos;s README), and you keep them indefinitely. It is{' '}
           <strong style={{ color: strong }}>not</strong> a subscription, and it does not entitle you
           to future major versions, to support, or to consulting time. If we release a v2.0 we may
           offer it separately.
