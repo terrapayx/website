@@ -177,9 +177,9 @@ export default function PrivacyPage(): React.JSX.Element {
         <ul className="list-disc pl-5 flex flex-col gap-1">
           <li>We do not sell or rent personal data. Ever, to anyone.</li>
           <li>We do not buy, rent, or scrape mailing lists.</li>
-          {/* PENDING Niko's approval (Marcus's wording, 2026-12-06): replaces "We do not run a
-              newsletter or send marketing email. The only mail we send is about a purchase you
-              made or a message you sent us.", which "People we contact" would contradict. */}
+          {/* Approved by Niko 2026-12-06 (Marcus's wording): replaces "We do not run a newsletter
+              or send marketing email. The only mail we send is about a purchase you made or a
+              message you sent us.", which "People we contact" would contradict. */}
           <li>
             We do not run a newsletter or send bulk marketing email. Apart from mail about a
             purchase you made or a message you sent us, the only email we send is an occasional
@@ -232,8 +232,8 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>Browsing measurement</strong> is kept for 26 months and then
           deleted automatically.
         </p>
-        {/* PENDING Niko's approval (Marcus, 2026-12-06): "(see below)" in the draft corrected to
-            "(see above)"; the "People we contact" section is above this one. */}
+        {/* Approved by Niko 2026-12-06: "(see below)" in the draft corrected to "(see above)";
+            the "People we contact" section is above this one. */}
         <p>
           <strong style={{ color: '#E2EBF8' }}>People we contact</strong> (see above): the contact record is kept
           for 12 months after our last contact, or until you object.
