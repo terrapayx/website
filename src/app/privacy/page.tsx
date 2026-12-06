@@ -35,7 +35,7 @@ export default function PrivacyPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="1 December 2026"
+      updated="6 December 2026"
       intro="This describes what we collect, why we collect it, how long we keep it, and how to have it removed. It is written to be checked against what the site actually does."
     >
       <LegalSection heading="Who we are">
@@ -148,13 +148,43 @@ export default function PrivacyPage(): React.JSX.Element {
         </p>
       </LegalSection>
 
+      <LegalSection heading="People we contact">
+        <p>
+          We sometimes contact engineering leaders directly about the kit, one person at a time, at a
+          work address or work profile.
+        </p>
+        <ul className="list-disc pl-5 flex flex-col gap-1">
+          <li>
+            <strong style={{ color: '#E2EBF8' }}>What we keep:</strong> your name, the work address or profile we
+            used, the date and channel of our contact, and any reply, including a request not to be
+            contacted again.
+          </li>
+          <li>
+            <strong style={{ color: '#E2EBF8' }}>Why:</strong> our legitimate interest in offering a relevant
+            professional product to people in a professional role.
+          </li>
+          <li>
+            <strong style={{ color: '#E2EBF8' }}>How to object:</strong> reply to the message, or email{' '}
+            <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
+              labs@terrapayx.com
+            </a>
+            . We then stop and record only that you objected, so we never contact you again.
+          </li>
+        </ul>
+      </LegalSection>
+
       <LegalSection heading="What we do not do">
         <ul className="list-disc pl-5 flex flex-col gap-1">
           <li>We do not sell or rent personal data. Ever, to anyone.</li>
           <li>We do not buy, rent, or scrape mailing lists.</li>
+          {/* PENDING Niko's approval (Marcus's wording, 2026-12-06): replaces "We do not run a
+              newsletter or send marketing email. The only mail we send is about a purchase you
+              made or a message you sent us.", which "People we contact" would contradict. */}
           <li>
-            We do not run a newsletter or send marketing email. The only mail we send is about a
-            purchase you made or a message you sent us.
+            We do not run a newsletter or send bulk marketing email. Apart from mail about a
+            purchase you made or a message you sent us, the only email we send is an occasional
+            individual message to someone in a professional role (see &ldquo;People we
+            contact&rdquo;).
           </li>
           <li>We do not build advertising profiles or share data with ad networks.</li>
           <li>We do not attempt to identify you from the browsing measurement described above.</li>
@@ -167,24 +197,44 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>performance of a contract</strong> for the data
           needed to deliver a product you bought, and{' '}
           <strong style={{ color: '#E2EBF8' }}>legitimate interests</strong> for understanding
-          whether the site works — an interest we have limited by collecting no cookies, no
-          third-party trackers, and no directly identifying information.
+          whether the site works (an interest we have limited by collecting no cookies, no
+          third-party trackers, and no directly identifying information), for keeping the service
+          secure (service logs), and for contacting people in a professional role about a relevant
+          product (see &ldquo;People we contact&rdquo;).
         </p>
       </LegalSection>
 
       <LegalSection heading="How long we keep it">
+        {/* Retention periods adopted by Niko 2026-12-05 and set in AWS before publication
+            (BO #116 / PRIV-3; read back 2026-12-06: application logs 180 days, firewall and
+            load-balancer logs 90 days). Wording approved by Niko 2026-12-06. */}
         <p>
-          <strong style={{ color: '#E2EBF8' }}>Purchase records</strong> are kept for as long as
-          needed to support the customer and to meet accounting and tax obligations — generally
-          seven years.
+          <strong style={{ color: '#E2EBF8' }}>Purchase records</strong> (our order, licence and delivery
+          records) are kept for seven years after the end of the tax year in which you bought, to
+          support you and to meet accounting and tax obligations.
         </p>
         <p>
-          <strong style={{ color: '#E2EBF8' }}>Browsing measurement</strong> is kept for 26 months
-          and then deleted automatically.
+          <strong style={{ color: '#E2EBF8' }}>Email you send us</strong> is kept for two years after the last
+          message in the conversation. Messages about a payment, refund or dispute are kept with the
+          purchase records, for seven years. We delete email earlier on request where no legal
+          obligation requires us to keep it.
         </p>
         <p>
-          <strong style={{ color: '#E2EBF8' }}>Email you send us</strong> is kept while the
-          conversation is useful, and deleted on request.
+          <strong style={{ color: '#E2EBF8' }}>Service logs</strong> are kept for up to 180 days (application
+          logs) or up to 90 days (firewall and load-balancer logs), then deleted automatically.
+        </p>
+        <p>
+          If we are investigating a security incident, we copy the logs that cover it before they
+          expire and keep that copy until the investigation, and any claim arising from it, is
+          closed.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>Browsing measurement</strong> is kept for 26 months and then
+          deleted automatically.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>People we contact</strong> (see below): the contact record is kept
+          for 12 months after our last contact, or until you object.
         </p>
       </LegalSection>
 
