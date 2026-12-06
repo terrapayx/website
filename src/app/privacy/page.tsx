@@ -110,7 +110,7 @@ export default function PrivacyPage(): React.JSX.Element {
         <p>
           <strong style={{ color: '#E2EBF8' }}>Our mailbox.</strong> The delivery email is not
           copied to our mailbox. If you reply to it or write to us, your message stays in our
-          mailbox. We use it to answer support and refund requests.
+          mailbox. We use it to answer support and refund requests, and replies to our messages.
         </p>
         <p>
           <strong style={{ color: '#E2EBF8' }}>Service logs.</strong> Our servers and firewall
@@ -165,8 +165,10 @@ export default function PrivacyPage(): React.JSX.Element {
           </li>
           <li>
             <strong style={{ color: '#E2EBF8' }}>What we keep:</strong> your name, the work address or profile we
-            used, the date and channel of our contact, and any reply, including a request not to be
-            contacted again.
+            used, the date and channel of our contact, and whether you replied. Emails you send us,
+            and our own emails to you, are kept in our mailbox as described under &ldquo;Email you
+            send us&rdquo;. Messages on LinkedIn stay on LinkedIn, under its privacy policy; we do
+            not copy them out.
           </li>
           <li>
             <strong style={{ color: '#E2EBF8' }}>Why:</strong> our legitimate interest in offering a relevant
@@ -177,7 +179,10 @@ export default function PrivacyPage(): React.JSX.Element {
             <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
               labs@terrapayx.com
             </a>
-            . We then stop and record only that you objected, so we never contact you again.
+            . We then stop, delete our contact record, and keep your name and work address or profile
+            on a do-not-contact list, so that we do not contact you again. Your emails stay in our
+            mailbox as described under &ldquo;Email you send us&rdquo;, or are deleted sooner if you
+            ask.
           </li>
         </ul>
       </LegalSection>
@@ -211,7 +216,8 @@ export default function PrivacyPage(): React.JSX.Element {
           whether the site works (an interest we have limited by collecting no cookies, no
           third-party trackers, and no directly identifying information), for keeping the service
           secure (service logs), and for contacting people in a professional role about a relevant
-          product (see &ldquo;People we contact&rdquo;).
+          product (see &ldquo;People we contact&rdquo;), and for keeping a do-not-contact list so
+          that we honour objections.
         </p>
       </LegalSection>
 
@@ -247,9 +253,9 @@ export default function PrivacyPage(): React.JSX.Element {
             the "People we contact" section is above this one. */}
         <p>
           <strong style={{ color: '#E2EBF8' }}>People we contact</strong> (see above): the contact record is kept
-          for 12 months after our last contact, then deleted. If you object, we delete it and keep
-          only your name and work address on a do-not-contact list, so that we never contact you
-          again.
+          for 12 months after our last message to you or your last reply, then deleted. If you
+          object, we delete it and keep your name and work address or profile on a do-not-contact
+          list for as long as we contact people this way, so that we do not contact you again.
         </p>
       </LegalSection>
 
@@ -280,7 +286,8 @@ export default function PrivacyPage(): React.JSX.Element {
         <p>
           You can ask us for a copy of what we hold about you, ask us to correct it, ask us to
           delete it, or object to our contacting you or to the browsing measurement. We delete what
-          we can, but we must keep purchase records for the period stated above. Email{' '}
+          we can, but we must keep purchase records for the period stated above, and the
+          do-not-contact entry that stops us contacting you again. Email{' '}
           <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
             labs@terrapayx.com
           </a>{' '}
