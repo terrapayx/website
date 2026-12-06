@@ -68,14 +68,17 @@ export default function PrivacyPage(): React.JSX.Element {
 
       <LegalSection heading="What we collect when you buy something">
         <p>
-          Checkout is hosted by <strong style={{ color: '#E2EBF8' }}>Stripe</strong>. You enter your
-          email address and payment details on Stripe&apos;s page, not ours.
+          Checkout starts on our pay page, which asks your country and, for the EU, the UK, Monaco
+          and the Isle of Man, whether you are buying as an individual or a business. You then enter
+          your email address and payment details on Stripe&apos;s page, not ours. Business buyers
+          there also give their VAT number to Stripe.
         </p>
         <p>
           <strong style={{ color: '#E2EBF8' }}>We never receive or store your card details.</strong>{' '}
           Stripe processes the payment and returns to us the information we need to fulfil the
-          order — your email address, the amount, and identifiers for the purchase. We use your
-          email address for one purpose: to deliver the product you bought.
+          order — your email address, the amount, and identifiers for the purchase. We use your email address to deliver the product you bought, to write to you if something
+          goes wrong with your order (for example a refund, or an order we cannot fulfil), and to tell
+          you about material changes to our terms. We never use it for marketing.
         </p>
         <p>
           Stripe is an independent controller of the payment data it collects. Their handling is
@@ -88,7 +91,9 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>Our order record.</strong> When Stripe tells us a
           payment succeeded, our system stores the amount and currency, the country from your
           billing address, the time and the version of our Terms you accepted at checkout, and
-          Stripe&apos;s identifiers for the checkout session and payment. It does not store your
+          Stripe&apos;s identifiers for the checkout session and payment. For business buyers in the
+          EU, the UK, Monaco and the Isle of Man, it also stores the type of VAT number given (Stripe
+          keeps the number itself), and whether we held the order for review. It does not store your
           name, email address or card details. We use it to record and reconcile the purchase and to
           handle refunds and disputes. We also keep a record that the purchase entitles you to the
           kit: identifiers, its status, the kit version and the time. It contains no name or email
@@ -155,6 +160,10 @@ export default function PrivacyPage(): React.JSX.Element {
         </p>
         <ul className="list-disc pl-5 flex flex-col gap-1">
           <li>
+            <strong style={{ color: '#E2EBF8' }}>Where we get your details:</strong> from your public work
+            profile or your company&apos;s website. We do not buy or scrape lists.
+          </li>
+          <li>
             <strong style={{ color: '#E2EBF8' }}>What we keep:</strong> your name, the work address or profile we
             used, the date and channel of our contact, and any reply, including a request not to be
             contacted again.
@@ -195,7 +204,9 @@ export default function PrivacyPage(): React.JSX.Element {
         <p>
           Where the UK GDPR or EU GDPR applies, our lawful bases are:{' '}
           <strong style={{ color: '#E2EBF8' }}>performance of a contract</strong> for the data
-          needed to deliver a product you bought, and{' '}
+          needed to deliver a product you bought,{' '}
+          <strong style={{ color: '#E2EBF8' }}>legal obligation</strong> for keeping purchase records for
+          accounting and tax, and{' '}
           <strong style={{ color: '#E2EBF8' }}>legitimate interests</strong> for understanding
           whether the site works (an interest we have limited by collecting no cookies, no
           third-party trackers, and no directly identifying information), for keeping the service
@@ -236,13 +247,16 @@ export default function PrivacyPage(): React.JSX.Element {
             the "People we contact" section is above this one. */}
         <p>
           <strong style={{ color: '#E2EBF8' }}>People we contact</strong> (see above): the contact record is kept
-          for 12 months after our last contact, or until you object.
+          for 12 months after our last contact, then deleted. If you object, we delete it and keep
+          only your name and work address on a do-not-contact list, so that we never contact you
+          again.
         </p>
       </LegalSection>
 
       <LegalSection heading="Where it is stored">
         <p>
-          Our infrastructure runs on Amazon Web Services in Singapore and the United States. If you
+          Our infrastructure runs on Amazon Web Services in Singapore and the United States. Our
+          founder, who runs Terra Pay X from the Philippines, also accesses it from there. If you
           are in the UK, the EEA, or elsewhere outside those regions, your data is transferred
           there.
         </p>
@@ -265,7 +279,8 @@ export default function PrivacyPage(): React.JSX.Element {
       <LegalSection heading="Your rights">
         <p>
           You can ask us for a copy of what we hold about you, ask us to correct it, ask us to
-          delete it, or object to the browsing measurement. Email{' '}
+          delete it, or object to our contacting you or to the browsing measurement. We delete what
+          we can, but we must keep purchase records for the period stated above. Email{' '}
           <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
             labs@terrapayx.com
           </a>{' '}
@@ -292,6 +307,7 @@ export default function PrivacyPage(): React.JSX.Element {
           If you are in the UK or EEA and think we have handled your data badly, you may complain to
           your national data protection authority.
         </p>
+        <p>If you are in the Philippines, you may complain to the National Privacy Commission.</p>
       </LegalSection>
 
       <LegalSection heading="Children">
