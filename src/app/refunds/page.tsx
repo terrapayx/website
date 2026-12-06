@@ -11,8 +11,10 @@
 // and support time than it saves, and a chargeback is worse than a refund
 // because it carries a fee and counts against the Stripe account.
 //
-// The EU/UK digital-content withdrawal right is handled explicitly rather than
-// ignored — see the "If you are in the UK or EU" section.
+// EU/UK/Monaco/Isle of Man: since LC-1 (Niko, 2026-12-05) we do not sell to consumers
+// there (enforced at checkout), so the consumer withdrawal right no longer applies to any
+// order; see the "If you are in the EU, the UK, Monaco or the Isle of Man" section
+// (final wording R4, approved by Niko 2026-12-06).
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -31,7 +33,7 @@ export default function RefundsPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Refund Policy"
-      updated="30 July 2026"
+      updated="6 December 2026"
       intro="Thirty days, no questions asked, for anyone acting in good faith. If the kit is not what you needed, email us and we refund you."
     >
       <LegalSection heading="The policy">
@@ -82,19 +84,19 @@ export default function RefundsPage(): React.JSX.Element {
         </p>
       </LegalSection>
 
-      <LegalSection heading="If you are in the UK or EU">
+      <LegalSection heading="If you are in the EU, the UK, Monaco or the Isle of Man">
         <p>
-          Consumers there normally have 14 days to withdraw from a distance purchase. For digital
-          content delivered immediately, that right is lost{' '}
-          <strong style={{ color: strong }}>
-            only if you expressly consent to immediate delivery and acknowledge the loss
-          </strong>
-          .
+          We do not sell the kit to consumers there. Businesses there can buy it, and have the same
+          30 days as everyone else.
         </p>
         <p>
-          We do not rely on that. The 30-day policy above is longer than the statutory 14 days and
-          applies to you whether or not you consented to anything, so you are never worse off than
-          the law provides.
+          If an order from one of those places has no matching VAT number, we do not send the kit.
+          You can have the payment refunded in full, or buy again as a business with your VAT number
+          (we then refund the first payment in full). See our{' '}
+          <Link href="/terms" style={{ color: accent }}>
+            Terms
+          </Link>
+          .
         </p>
       </LegalSection>
 
@@ -112,6 +114,10 @@ export default function RefundsPage(): React.JSX.Element {
           </Link>
           .
         </p>
+      </LegalSection>
+
+      <LegalSection heading="Changes">
+        <p>The policy that applies to your order is the one published when you bought.</p>
       </LegalSection>
     </LegalPage>
   );

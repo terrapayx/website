@@ -31,29 +31,23 @@ export default function TermsPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="5 December 2026"
+      updated="6 December 2026"
       intro="These terms govern the purchase and use of products sold on this site. They are short because we sell one thing."
     >
       <LegalSection heading="Who you are contracting with">
+        {/* Delaware Certificate of Incorporation, filed 22 June 2026, file number
+            10670163. Registered office is the registered agent's address
+            (Legalinc Corporate Services Inc.); the Sole Incorporator address on
+            the certificate is a private residence and is not published.
+            One paragraph since R4 (W-T3, Niko 2026-12-06). */}
         <p>
-          Terra Pay X, Inc., a United States corporation. Reachable at{' '}
+          Terra Pay X, Inc., a Delaware corporation (file number 10670163). Registered office
+          (through our registered agent): 131 Continental Dr, Suite 305, Newark, DE 19713, United
+          States. Reachable at{' '}
           <a href="mailto:labs@terrapayx.com" style={{ color: accent }}>
             labs@terrapayx.com
           </a>
           .
-        </p>
-        {/* Delaware Certificate of Incorporation, filed 22 June 2026, file number
-            10670163. Registered office is the registered agent's address
-            (Legalinc Corporate Services Inc.); the Sole Incorporator address on
-            the certificate is a private residence and is not published. */}
-        <p>
-          Terra Pay X, Inc., a Delaware corporation (file number 10670163).
-          <br />
-          131 Continental Dr, Suite 305
-          <br />
-          Newark, DE 19713
-          <br />
-          United States
         </p>
       </LegalSection>
 
@@ -78,10 +72,15 @@ export default function TermsPage(): React.JSX.Element {
       {/* LC-1 TAX-1/2 (Niko, 2026-12-05): EU/UK consumers are excluded; EU/UK businesses buy
           with a VAT number. Enforced at checkout (merchant-platform #124): the pay page asks
           the country, and in these places individual or business; a held order is not
-          delivered. Wording approved by Niko 2026-12-05 (D4). */}
+          delivered. Wording approved by Niko 2026-12-05 (D4). R4 (Niko 2026-12-06, after legal
+          review 2): the sanctions sentences, the consumer definition and business confirmation,
+          and the hold in "Payment". */}
       <LegalSection heading="Who can buy">
         <p>
-          You can buy the kit from anywhere, with one exception: it is{' '}
+          You can buy the kit from most countries. We cannot sell to anyone in a country or region
+          under comprehensive United States sanctions, or to anyone on a United States sanctions
+          list. By buying, you confirm that you are not one of these. If an order turns out to be
+          one, we may cancel it and refund it where the law allows. The kit is also{' '}
           <strong style={{ color: strong }}>
             not available to consumers in the European Union, the United Kingdom, Monaco or the
             Isle of Man
@@ -93,6 +92,14 @@ export default function TermsPage(): React.JSX.Element {
         <p>
           At checkout we ask for your country, and in those places whether you are buying as an
           individual or as a business. Please answer accurately.
+        </p>
+        <p>
+          A consumer is an individual buying for purposes wholly or mainly outside any trade,
+          business or profession. If you buy for your trade, business or profession, including as a
+          sole trader, choose &ldquo;A business&rdquo;. By doing so you confirm that you are buying
+          for your business and that the VAT number you give is yours or your employer&apos;s. If we
+          find that a buyer in those places is a consumer, we may cancel the order and refund it in
+          full.
         </p>
         <p>
           If we receive an order from one of those places without a matching VAT number, we will
@@ -119,7 +126,7 @@ export default function TermsPage(): React.JSX.Element {
           Payments are processed by Stripe. Prices are shown in US dollars and are exclusive of any
           applicable tax. We do not add tax at checkout. Business buyers in the EU, UK, Monaco and the
           Isle of Man account for VAT themselves under the reverse charge. Your order is accepted
-          when payment is confirmed.
+          when payment is confirmed, unless we hold it under &ldquo;Who can buy&rdquo;.
         </p>
       </LegalSection>
 
