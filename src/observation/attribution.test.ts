@@ -3,6 +3,8 @@ import {
   ATTRIBUTION_KEY,
   deriveAttribution,
   getOrCaptureAttribution,
+  landedMetadata,
+  UTM_CONTENT_MAX,
   type LocationLike,
 } from './attribution';
 import type { StorageLike } from './identity';
@@ -107,5 +109,37 @@ describe('getOrCaptureAttribution', () => {
       source: 'l.instagram.com',
       medium: 'referral',
     });
+  });
+});
+
+describe('landedMetadata (utm_content on acquisition.visit.landed; M-1 option B)', () => {
+  it('records the per-placement code as metadata.utmContent', () => {
+    expect(landedMetadata('?utm_campaign=m1&utm_content=h-w01-03')).toEqual({
+      utmContent: 'h-w01-03',
+    });
+  });
+
+  it('records nothing when utm_content is absent, empty or whitespace', () => {
+    expect(landedMetadata('?utm_campaign=m1')).toBeUndefined();
+    expect(landedMetadata('?utm_content=')).toBeUndefined();
+    expect(landedMetadata('?utm_content=%20%20')).toBeUndefined();
+    expect(landedMetadata('')).toBeUndefined();
+  });
+
+  it('trims and caps the value without rejecting it', () => {
+    expect(landedMetadata('?utm_content=%20l0-test%20')).toEqual({ utmContent: 'l0-test' });
+    const long = 'x'.repeat(UTM_CONTENT_MAX + 50);
+    expect(landedMetadata(`?utm_content=${long}`)?.utmContent).toHaveLength(UTM_CONTENT_MAX);
+  });
+
+  it('is not part of first-touch attribution', () => {
+    const storage = fakeStorage();
+    const a = getOrCaptureAttribution(
+      storage,
+      { search: '?utm_campaign=m1&utm_content=h-w01-03', hostname: 'terrapayx.com' },
+      '',
+    );
+    expect(a).not.toHaveProperty('utmContent');
+    expect(JSON.stringify(a)).not.toContain('h-w01-03');
   });
 });

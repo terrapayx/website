@@ -33,6 +33,11 @@ export default function Nav() {
     setOpen(false);
   }, [pathname]);
 
+  // Consumer brand pages under /shop/ (e.g. Halfpine, M-1) are pin landing pages: the Terra Pay X
+  // platform header would confuse a shopper. The Footer stays, carrying the seller identity and the
+  // Terms and Privacy links. After the hooks, so hook order never changes between renders.
+  if (pathname?.startsWith('/shop/')) return null;
+
   return (
     <nav
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b"

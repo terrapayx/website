@@ -85,3 +85,24 @@ export function getOrCaptureAttribution(
   storage.setItem(ATTRIBUTION_KEY, JSON.stringify(attribution));
   return attribution;
 }
+
+/** Longest utm_content value kept; anything longer is cut, never rejected. */
+export const UTM_CONTENT_MAX = 100;
+
+/**
+ * `metadata` for `acquisition.visit.landed`: the per-placement code from
+ * `utm_content` (e.g. a pin id such as `h-w01-03`), as `utmContent`.
+ *
+ * M-1 Phase 1 item 5 (plan HALFPINE-COMING-SOON-PLAN, option B, Marcus PASS 2026-12-17): it rides in
+ * the open `metadata` extension point on the landed event only. It is NOT part of first-touch
+ * attribution and is not inherited by later events; campaign-level inheritance already exists
+ * through `campaignId`. Promoting it to a first-class, inherited field is a contract MINOR
+ * (growth-observation SCHEMA_EVOLUTION §1), deferred until M-1 needs per-pin conversion data.
+ *
+ * Returns undefined when there is nothing to record, so the event carries no empty metadata.
+ */
+export function landedMetadata(search: string): { utmContent: string } | undefined {
+  const value = new URLSearchParams(search).get('utm_content');
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  return trimmed ? { utmContent: trimmed.slice(0, UTM_CONTENT_MAX) } : undefined;
+}

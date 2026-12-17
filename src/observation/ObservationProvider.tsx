@@ -18,6 +18,7 @@ import { usePathname } from 'next/navigation';
 import { ObservationClient } from './client';
 import { createDefaultAdapter } from './adapter';
 import { DwellTracker } from './dwell';
+import { landedMetadata } from './attribution';
 import { EventType, type ObservationEventType, type ObservationPage } from './contract';
 import {
   CLICK_SURFACE_EVENTS,
@@ -113,7 +114,10 @@ export function ObservationProvider({ children }: { children: ReactNode }) {
     // Landing surface: the session's first observed touch.
     try {
       if (!window.sessionStorage.getItem(LANDED_KEY)) {
-        client.emit(EventType.ACQUISITION_VISIT_LANDED, { page: currentPage() });
+        client.emit(EventType.ACQUISITION_VISIT_LANDED, {
+          page: currentPage(),
+          metadata: landedMetadata(window.location.search),
+        });
         window.sessionStorage.setItem(LANDED_KEY, '1');
       }
     } catch {

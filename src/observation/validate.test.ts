@@ -25,6 +25,22 @@ describe('validateObservationEvent', () => {
     expect(validateObservationEvent(valid())).toEqual({ valid: true, errors: [] });
   });
 
+  it('accepts a landed event carrying metadata.utmContent (M-1; no contract change)', () => {
+    const e = {
+      ...valid(),
+      eventType: EventType.ACQUISITION_VISIT_LANDED,
+      campaignId: 'm1',
+      metadata: { utmContent: 'h-w01-03' },
+    };
+    expect(validateObservationEvent(e)).toEqual({ valid: true, errors: [] });
+  });
+
+  it('still rejects utm_content as a top-level field (the envelope stays closed)', () => {
+    expect(reasons({ ...valid(), utmContent: 'h-w01-03' })).toContain(
+      'unknown top-level field: utmContent',
+    );
+  });
+
   it.each(['eventId', 'eventType', 'occurredAt', 'schemaVersion'])(
     'rejects an event missing %s',
     (field) => {
