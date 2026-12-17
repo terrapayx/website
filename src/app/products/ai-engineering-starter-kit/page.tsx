@@ -1,16 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+const OG_TITLE = 'AI Engineering System Starter Kit — Terra Pay X';
+const OG_DESCRIPTION =
+  'A 30-day plan for adopting governed, AI-assisted software delivery. Risk tiers, review routing, and operational guardrails — packaged. Founding-customer price USD 299.';
+
 export const metadata: Metadata = {
   title: 'AI Engineering System Starter Kit — Terra Pay X',
   description:
     'A turnkey framework for governing AI-assisted software delivery: risk-classified review, explicit routing, and operational guardrails. Founding-customer price USD 299, one-time.',
   openGraph: {
-    title: 'AI Engineering System Starter Kit — Terra Pay X',
-    description:
-      'A 30-day plan for adopting governed, AI-assisted software delivery. Risk tiers, review routing, and operational guardrails — packaged. Founding-customer price USD 299.',
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
     url: 'https://terrapayx.com/products/ai-engineering-starter-kit',
   },
+  // Kit 1.0.3 W1 (decision D1): the page sets its own twitter card. Without it the card inherits
+  // the root layout's "…payments infrastructure in development", which contradicted this page.
+  twitter: { card: 'summary', title: OG_TITLE, description: OG_DESCRIPTION },
 };
 
 const bg = '#020817';
@@ -158,7 +164,7 @@ export default function AiEngineeringStarterKitPage() {
               background: 'rgba(56,189,248,0.06)',
             }}
           >
-            Terra Pay X Labs · Starter Kit v1.0
+            Terra Pay X Labs · Starter Kit v1.0.3
           </div>
           <h1
             className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight"
@@ -173,7 +179,8 @@ export default function AiEngineeringStarterKitPage() {
             A turnkey AI-governance framework that helps engineering teams adopt AI-assisted
             software delivery using proportional risk controls, review routing, and operational
             guardrails. It is the productized version of the Engineering Operating System (EOS)
-            that Terra Pay X Labs runs on its own production payments platform.
+            that Terra Pay X Labs uses to build its own payments platform. Sold and delivered
+            through our own production checkout. The wider payments platform is still being built.
           </p>
           <div className="flex flex-col sm:flex-row items-start gap-4 pt-2">
             <PrimaryCta />
