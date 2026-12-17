@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isShopPath } from './shop-paths';
 
 // D7 (RI-2 acceptance criteria): the Starter Kit was reachable only by typing the
 // URL — absent from navigation, the homepage, and the footer. A payment link can
@@ -33,10 +34,9 @@ export default function Nav() {
     setOpen(false);
   }, [pathname]);
 
-  // Consumer brand pages under /shop/ (e.g. Halfpine, M-1) are pin landing pages: the Terra Pay X
-  // platform header would confuse a shopper. The Footer stays, carrying the seller identity and the
-  // Terms and Privacy links. After the hooks, so hook order never changes between renders.
-  if (pathname?.startsWith('/shop/')) return null;
+  // No platform header on consumer brand pages (shop-paths.ts). After the hooks, so hook order
+  // never changes between renders.
+  if (isShopPath(pathname)) return null;
 
   return (
     <nav

@@ -3,6 +3,7 @@ import {
   ATTRIBUTION_KEY,
   deriveAttribution,
   getOrCaptureAttribution,
+  landedEventContext,
   landedMetadata,
   UTM_CONTENT_MAX,
   type LocationLike,
@@ -141,5 +142,20 @@ describe('landedMetadata (utm_content on acquisition.visit.landed; M-1 option B)
     );
     expect(a).not.toHaveProperty('utmContent');
     expect(JSON.stringify(a)).not.toContain('h-w01-03');
+  });
+});
+
+describe('landedEventContext (what the provider emits on acquisition.visit.landed)', () => {
+  const page = { url: 'https://terrapayx.com/shop/halfpine/?utm_content=h-w01-03', path: '/shop/halfpine/' };
+
+  it('carries the page and metadata.utmContent when utm_content is present', () => {
+    expect(landedEventContext(page, '?utm_campaign=m1&utm_content=h-w01-03')).toEqual({
+      page,
+      metadata: { utmContent: 'h-w01-03' },
+    });
+  });
+
+  it('carries only the page when there is no utm_content (no empty metadata)', () => {
+    expect(landedEventContext(page, '?utm_campaign=m1')).toEqual({ page });
   });
 });

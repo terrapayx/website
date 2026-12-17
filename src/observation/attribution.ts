@@ -106,3 +106,12 @@ export function landedMetadata(search: string): { utmContent: string } | undefin
   const trimmed = typeof value === 'string' ? value.trim() : '';
   return trimmed ? { utmContent: trimmed.slice(0, UTM_CONTENT_MAX) } : undefined;
 }
+
+/**
+ * The context for `acquisition.visit.landed`: the page, plus `metadata.utmContent` when the landing
+ * URL carries `utm_content`. The provider passes this straight to `emit`.
+ */
+export function landedEventContext<P>(page: P, search: string): { page: P; metadata?: { utmContent: string } } {
+  const metadata = landedMetadata(search);
+  return metadata ? { page, metadata } : { page };
+}
