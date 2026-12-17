@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isShopPath } from './shop-paths';
 
 // D7 (RI-2 acceptance criteria): the Starter Kit was reachable only by typing the
 // URL — absent from navigation, the homepage, and the footer. A payment link can
@@ -32,6 +33,10 @@ export default function Nav() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // No platform header on consumer brand pages (shop-paths.ts). After the hooks, so hook order
+  // never changes between renders.
+  if (isShopPath(pathname)) return null;
 
   return (
     <nav
