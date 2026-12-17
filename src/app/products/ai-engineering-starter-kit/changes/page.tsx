@@ -82,7 +82,9 @@ export default function StarterKitChangesPage() {
             What changed in each version
           </h1>
           <p className="text-base leading-relaxed" style={{ color: textMuted }}>
-            New buyers receive the latest version. The kit’s README carries the same notes.
+            New buyers receive the latest version. Patch releases (1.0.x) aren’t emailed to earlier
+            buyers; this page lists what changed. Version 1.1 will be emailed to existing buyers when it ships.
+            The kit’s README carries the same notes.
           </p>
         </div>
       </section>
