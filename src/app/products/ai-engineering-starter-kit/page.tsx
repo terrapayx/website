@@ -16,7 +16,14 @@ export const metadata: Metadata = {
   },
   // Kit 1.0.3 W1 (decision D1): the page sets its own twitter card. Without it the card inherits
   // the root layout's "…payments infrastructure in development", which contradicted this page.
-  twitter: { card: 'summary', title: OG_TITLE, description: OG_DESCRIPTION },
+  // Next.js replaces the parent's twitter object wholesale, so the layout's large-image card and
+  // image are restated here to keep shared links looking the same.
+  twitter: {
+    card: 'summary_large_image',
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 };
 
 const bg = '#020817';
