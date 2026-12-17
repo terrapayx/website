@@ -74,3 +74,7 @@ No Observation Runtime, no dashboards, no warehouses, no BI, no additional
 analytics infrastructure. Those remain future options that must be justified by
 the evidence this instrumentation begins to produce (Capability Graduation
 Doctrine).
+
+## Internal-traffic marker
+
+Visit any page once with `?tpx_internal=1` to mark **your own browser** as internal (a first-party localStorage flag, `txp.observation.internal`). Every later event from that browser carries `metadata.internal: true`, and downstream counts (the weekly kit snapshot) exclude those events. `?tpx_internal=0` turns it off. It records nothing about anyone else. See `internal.ts`.
