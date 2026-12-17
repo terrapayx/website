@@ -77,16 +77,19 @@ const steps = [
   },
 ];
 
+// "Human approvals" cells are the exact "Required approvals" words of the Governance Guide §4
+// table "Review requirements by tier" (1.0.4, 7183d82), without the trailing full stop; checked
+// by script in the PR evidence. "What it covers" is a summary of §3 and says so in the caption.
 const tierRows = [
-  { tier: 'L1', covers: 'Docs, comments, formatting (never agent instruction files)', approvals: '0' },
+  { tier: 'L1', covers: 'Docs, comments, formatting (never agent instruction files)', approvals: '0 (automated checks must pass)' },
   { tier: 'L2', covers: 'Tests, internal tooling, local build and dev scripts', approvals: '1' },
   { tier: 'L3', covers: 'Standard application code', approvals: '1' },
-  { tier: 'L4', covers: 'Data handling, migrations, dependency manifests and lockfiles', approvals: '1, a data owner' },
-  { tier: 'L5', covers: 'Payments, billing, pricing, money movement', approvals: '2, never the author' },
+  { tier: 'L4', covers: 'Data handling, migrations, dependency manifests and lockfiles', approvals: '1 (data owner)' },
+  { tier: 'L5', covers: 'Payments, billing, pricing, money movement', approvals: '2' },
   {
     tier: 'L6',
     covers: 'Auth, crypto, secrets, CI/CD, CODEOWNERS, agent instructions and configuration',
-    approvals: '2, including a security owner, never the author',
+    approvals: '2 (separation of duties enforced)',
   },
 ];
 
@@ -362,10 +365,10 @@ export default function AiEngineeringStarterKitPage() {
           </ol>
           <div className="mt-12 overflow-x-auto rounded-xl" style={{ border: `1px solid ${border}` }}>
             <table className="w-full text-sm text-left">
-              <caption className="sr-only">The six risk tiers and the human approvals each needs</caption>
+              <caption className="sr-only">The six risk tiers (summary) and the approvals each requires</caption>
               <thead style={{ background: surface }}>
                 <tr>
-                  {['Tier', 'What it covers', 'Human approvals'].map((h) => (
+                  {['Tier', 'What it covers (summary)', 'Required approvals'].map((h) => (
                     <th key={h} scope="col" className="px-4 py-3 font-semibold" style={{ color: textPrimary }}>
                       {h}
                     </th>
