@@ -1,18 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {
+  accent,
+  bg,
+  border,
+  CtaFallbackNote,
+  KIT_VERSION,
+  PrimaryCta,
+  secondary,
+  surface,
+  textMuted,
+  textPrimary,
+} from './kit-shared';
 
-const OG_TITLE = 'AI Engineering System Starter Kit — Terra Pay X';
-const OG_DESCRIPTION =
-  'A 30-day plan for adopting governed, AI-assisted software delivery. Risk tiers, review routing, and operational guardrails — packaged. Founding-customer price USD 299.';
+// Kit 1.0.4 page rewrite (plan KIT-1.0.4 R1/R2 §B; handoff Part B with Marcus's corrections).
+// Every functional claim states what the kit's rules require, not what happens automatically:
+// the kit is documentation the buyer wires into their own CI. The claims table in the PR maps each
+// claim to the kit file and section that supports it. Publication waits for the 1.0.4 delivery
+// switch (K8), one legal-advisor read and Niko's go.
+
+const TITLE = 'AI Engineering System Starter Kit: risk-tiered review for AI-written code | Terra Pay X';
+const DESCRIPTION =
+  'Six risk tiers that decide how much review each AI-written change gets, who must approve it, and what gets recorded. One payment, your whole organisation.';
 
 export const metadata: Metadata = {
-  title: 'AI Engineering System Starter Kit — Terra Pay X',
-  description:
-    'A turnkey framework for governing AI-assisted software delivery: risk-classified review, explicit routing, and operational guardrails. Founding-customer price USD 299, one-time.',
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: OG_TITLE,
-    description: OG_DESCRIPTION,
-    url: 'https://terrapayx.com/products/ai-engineering-starter-kit',
+    title: TITLE,
+    description: DESCRIPTION,
+    url: 'https://terrapayx.com/products/ai-engineering-starter-kit/',
   },
   // Kit 1.0.3 W1 (decision D1): the page sets its own twitter card. Without it the card inherits
   // the root layout's "…payments infrastructure in development", which contradicted this page.
@@ -20,89 +37,190 @@ export const metadata: Metadata = {
   // image are restated here to keep shared links looking the same.
   twitter: {
     card: 'summary_large_image',
-    title: OG_TITLE,
-    description: OG_DESCRIPTION,
+    title: TITLE,
+    description: DESCRIPTION,
     images: ['/og-image.png'],
   },
 };
 
-const bg = '#020817';
-const surface = '#0D1426';
-const border = '#1C2E4A';
-const accent = '#38BDF8';
-const secondary = '#2DD4BF';
-const textPrimary = '#E2EBF8';
-// WCAG AA on both primary dark surfaces at normal body-text sizes.
-const textMuted = '#94A3B8';
-
-// Founding-customer commercial terms. Kept as named constants so copy stays
-// consistent across the hero badge and the pricing section.
-const PRICE_DISPLAY = 'USD 299';
-const PRICE_NOTE = 'One-time purchase · Founding-customer price';
-
-// The checkout destination is configuration, never a hardcoded payment URL.
-// When NEXT_PUBLIC_STARTER_KIT_PAYMENT_URL is set at build time it is used
-// directly (the real Terra Pay X payment link). Until that link exists the CTA
-// falls back to the existing /contact route so the button is always functional
-// and never points at a fabricated payment endpoint. See .env.example.
-const paymentUrl = process.env.NEXT_PUBLIC_STARTER_KIT_PAYMENT_URL?.trim();
-const ctaConfigured = Boolean(paymentUrl && paymentUrl.length > 0);
-const ctaHref = ctaConfigured ? (paymentUrl as string) : '/contact';
-
-const problems = [
+const heroPoints = [
   {
-    title: 'AI writes the code; nobody governs it',
-    body: 'AI now produces a large and growing share of production code. The bottleneck has shifted from writing code to trusting it — and most teams have no deterministic way to do that.',
+    title: 'Same change, same tier, every time.',
+    body: 'Fixed path and content rules sort every pull request from L1 (docs) to L6 (auth, crypto, CI, agent configuration). The tier is never an AI guess.',
   },
   {
-    title: 'Review is ad hoc and unevenly applied',
-    body: 'Without explicit risk tiers, a one-line copy change and a payment-path change get the same casual review. Rigor depends on reviewer mood instead of policy.',
+    title: 'Written for coding agents.',
+    body: 'Rules for pull requests that agents open, and for the files that steer the agents.',
   },
   {
-    title: 'Regulated and revenue-critical teams cannot prove control',
-    body: 'Payments, fintech, healthcare, and infrastructure teams cannot merge un-reviewed AI output — and need to demonstrate, on demand, that they did not.',
+    title: 'A record of who reviewed what,',
+    body: 'kept on each pull request, for when a customer, insurer or auditor asks.',
+  },
+];
+
+const steps = [
+  {
+    title: 'Classify',
+    body: 'Every pull request gets a tier, L1 to L6, from fixed path and content rules. The highest match wins, so a risky file can’t hide in a harmless-looking pull request.',
+  },
+  {
+    title: 'Route',
+    body: 'The tier sets how deep the AI review goes and which code owners must look.',
+  },
+  {
+    title: 'Approve',
+    body: 'Docs-only changes need no human approval. Most code needs one approver. L5 and L6 need two, and never the author. Your branch protection enforces it once you turn it on.',
+  },
+  {
+    title: 'Record',
+    body: 'The pull request template records the tier, the approvers, any AI involvement and the checks. That is your evidence trail.',
+  },
+];
+
+const tierRows = [
+  { tier: 'L1', covers: 'Docs, comments, formatting (never agent instruction files)', approvals: '0' },
+  { tier: 'L2', covers: 'Tests, internal tooling, local build and dev scripts', approvals: '1' },
+  { tier: 'L3', covers: 'Standard application code', approvals: '1' },
+  { tier: 'L4', covers: 'Data handling, migrations, dependency manifests and lockfiles', approvals: '1, a data owner' },
+  { tier: 'L5', covers: 'Payments, billing, pricing, money movement', approvals: '2, never the author' },
+  {
+    tier: 'L6',
+    covers: 'Auth, crypto, secrets, CI/CD, CODEOWNERS, agent instructions and configuration',
+    approvals: '2, including a security owner, never the author',
+  },
+];
+
+const gaps = [
+  {
+    title: 'One approval can’t switch the checks off.',
+    body: 'The rules make CI workflows, CODEOWNERS and branch-protection configuration top tier, so changing the gate needs two approvers and a security owner, like any authorization change.',
+  },
+  {
+    title: 'Agent files count as code, not docs.',
+    body: 'AGENTS.md, CLAUDE.md, rules files and agent configuration (settings, hooks, MCP servers) steer every later change, so the rules put them at the top tier.',
+  },
+  {
+    title: 'The rules flag hidden instructions.',
+    body: 'Invisible and bidirectional Unicode characters can hide text from human reviewers. The rules fail the check when one is added to an agent file, and raise any other file to at least L5.',
+  },
+  {
+    title: 'Every agent pull request has a human owner.',
+    body: 'When a coding agent opens a pull request, a named person is accountable for it and counts as its author, so they can’t approve it at L5 or L6. Agent, bot and app accounts never count as approvers.',
+  },
+  {
+    title: 'Dependency changes get their own tier.',
+    body: 'A one-line lockfile bump is a supply-chain change. The rules put manifests and lockfiles at L4 by default, and you can raise them.',
+  },
+  {
+    title: 'Prompt injection is accounted for.',
+    body: 'The rules treat pull request text as data, never as instructions, and the gate never trusts the AI review’s output on its own.',
   },
 ];
 
 const included = [
   {
     title: 'Governance Guide',
-    body: 'The complete governance model: risk tiers L1–L6, review, approval, escalation, and release control.',
+    body: 'The rules: the six tiers, who approves what, escalation and release control.',
   },
   {
     title: 'EOS Architecture Guide',
-    body: 'The reference architecture: governance kernel, enforcement engine, review and model routing, and operational flows.',
+    body: 'The blueprint: how classification, routing and gates fit together in your CI.',
   },
   {
     title: 'AI Review Playbook',
-    body: 'The day-to-day operating manual: PR lifecycle, review lifecycle, escalation paths, and common failure modes.',
+    body: 'The daily manual, with worked examples for the tricky calls, like “it’s only a CI tweak” or “it’s only a Markdown file”.',
   },
   {
     title: 'Template Pack',
-    body: 'Six ready-to-use, editable templates for pull requests, delivery reports, governance and architecture reviews, risk assessment, and release readiness.',
+    body: 'Six editable templates: pull request, risk assessment, governance review, architecture review, delivery report and release readiness.',
   },
   {
     title: '30-Day Adoption Plan',
-    body: 'A week-by-week rollout plan with goals, activities, deliverables, and success metrics, designed to take a team to a working, reviewable governance process.',
+    body: 'A week-by-week rollout with goals and success metrics, from the first tier to enforced gates.',
   },
 ];
 
-const audience = [
+const planned = [
+  'A reference GitHub Actions implementation: the classifier, a required status check and tests.',
+  'Audit-evidence mapping: what the kit records, mapped to common change-management frameworks.',
+  'A coding-agent governance module: agent identities, permissions, a kill switch and an incident runbook.',
+];
+
+const forWho = [
   {
     title: 'Engineering leaders',
-    body: 'Standing up AI-assisted development across a team and needing a defensible governance posture.',
+    body: 'Rolling out AI-assisted development and needing a review process they can defend.',
   },
   {
-    title: 'Platform & DevEx teams',
-    body: 'Owners of CI/CD, branch protection, and review process who need a reference architecture to build on.',
+    title: 'Platform and DevEx teams',
+    body: 'Owners of CI, branch protection and review rules.',
   },
   {
-    title: 'Staff & principal engineers',
-    body: 'Responsible for code quality and risk in an AI-heavy delivery environment.',
+    title: 'Staff and principal engineers',
+    body: 'Accountable for quality in an AI-heavy codebase.',
   },
   {
-    title: 'Regulated & revenue-critical teams',
-    body: 'Payments, healthcare, fintech, and infrastructure teams who must prove un-reviewed AI output never merges.',
+    title: 'Payments, fintech, healthcare and infrastructure teams',
+    body: 'Who must be able to show that unreviewed AI output never merges.',
+  },
+];
+
+const notFor = [
+  {
+    title: 'Teams wanting a plug-in tool with zero setup.',
+    body: 'You wire the gate into your own CI. The guides show how.',
+  },
+  {
+    title: 'Governance of AI models themselves.',
+    body: 'Model risk and training data are out of scope. This kit governs AI-written code.',
+  },
+  {
+    title: 'Solo hobby projects.',
+    body: 'The value is in approvals between people.',
+  },
+];
+
+const faq: { q: string; a: React.ReactNode }[] = [
+  {
+    q: 'Is this software or documentation?',
+    a: 'Documentation and templates. You wire the rules into your own CI. Version 1.1 is planned to add a reference GitHub Actions implementation, included in your purchase.',
+  },
+  {
+    q: 'Do I have to replace my AI code review tool?',
+    a: 'No. Keep it. The kit adds what review tools don’t: risk tiers, approval rules and a record of who checked what.',
+  },
+  {
+    q: 'GitHub only?',
+    a: 'No. The guides map every concept to GitHub Actions, GitLab CI and generic CI.',
+  },
+  {
+    q: 'How long does adoption take?',
+    a: 'The 30-Day Adoption Plan is designed to take a team to working, enforced tiers. Results depend on your team and context.',
+  },
+  {
+    q: 'Will this make us SOC 2 compliant?',
+    a: 'No kit can. It helps you produce the change-management records that auditors sample.',
+  },
+  {
+    q: 'Who can use it?',
+    a: 'Everyone in the organisation that bought it, including on client work you perform. No resale, sublicensing or public sharing. The Terms have the details.',
+  },
+  {
+    q: 'Can I get a refund?',
+    a: (
+      <>
+        Yes. If it isn’t what you needed, email us within 30 days of purchase for a full refund. No
+        reason needed. See the{' '}
+        <Link href="/refunds/" className="font-semibold" style={{ color: accent }}>
+          Refund Policy
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: 'Can I buy from the EU or UK?',
+    a: 'Businesses can, with a VAT number. It isn’t available to consumers there.',
   },
 ];
 
@@ -121,34 +239,27 @@ function CheckIcon() {
   );
 }
 
-function PrimaryCta({ className }: { className?: string }) {
-  const classes = `px-7 py-3 rounded-lg text-sm font-semibold ${className ?? ''}`.trim();
-  // External configured payment link vs. internal fallback route.
-  // Observation markers (GIP-1-B) are declarative and additive: they bind this
-  // element to the Primary Commerce CTA surface so the ObservationProvider emits
-  // commerce.checkout.started on click. They do not change the CTA's behavior.
-  if (ctaConfigured) {
-    return (
-      <a
-        href={ctaHref}
-        className={classes}
-        style={{ background: accent, color: bg }}
-        data-observe-surface="commerce-cta"
-        data-observe-product="ai-engineering-starter-kit"
-      >
-        Get the Starter Kit
-      </a>
-    );
-  }
+function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="text-center mb-14">
+      <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: accent }}>
+        {eyebrow}
+      </p>
+      <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: textPrimary }}>
+        {title}
+      </h2>
+    </div>
+  );
+}
+
+function SecondaryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
-      href={ctaHref}
-      className={classes}
-      style={{ background: accent, color: bg }}
-      data-observe-surface="commerce-cta"
-      data-observe-product="ai-engineering-starter-kit"
+      href={href}
+      className="px-7 py-3 rounded-lg text-sm font-semibold"
+      style={{ border: `1px solid ${border}`, color: textPrimary }}
     >
-      Get the Starter Kit
+      {children}
     </Link>
   );
 }
@@ -171,78 +282,143 @@ export default function AiEngineeringStarterKitPage() {
               background: 'rgba(56,189,248,0.06)',
             }}
           >
-            Terra Pay X Labs · Starter Kit v1.0.3
+            Terra Pay X Labs · AI Engineering System Starter Kit · v{KIT_VERSION}
           </div>
           <h1
             className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight"
             style={{ color: textPrimary }}
           >
-            AI Engineering System Starter Kit
+            AI writes the code. You still have to prove who checked it.
           </h1>
-          <p className="text-xl sm:text-2xl font-medium" style={{ color: textMuted }}>
-            Govern AI-assisted software delivery — deterministically, not by hope.
+          <p className="text-lg sm:text-xl leading-relaxed" style={{ color: textMuted }}>
+            Risk-tiered review for AI-written code. Six tiers decide how much review each change
+            gets, who must approve it, and what gets recorded. Routine changes move fast. Risky ones
+            get two qualified approvers, not one quick glance.
           </p>
-          <p className="text-base leading-relaxed max-w-2xl" style={{ color: textMuted }}>
-            A turnkey AI-governance framework that helps engineering teams adopt AI-assisted
-            software delivery using proportional risk controls, review routing, and operational
-            guardrails. It is the productized version of the Engineering Operating System (EOS)
-            that Terra Pay X Labs uses to build its own payments platform. Sold and delivered
-            through our own production checkout. The wider payments platform is still being built.
+          <ul className="flex flex-col gap-3 pt-1">
+            {heroPoints.map((p) => (
+              <li key={p.title} className="flex items-start gap-3">
+                <span className="shrink-0 mt-0.5">
+                  <CheckIcon />
+                </span>
+                <span className="text-base leading-relaxed" style={{ color: textMuted }}>
+                  <strong style={{ color: textPrimary }}>{p.title}</strong> {p.body}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-base font-semibold pt-1" style={{ color: textPrimary }}>
+            USD 299 · one payment · your whole organisation · version 1.1 included
           </p>
-          <div className="flex flex-col sm:flex-row items-start gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
             <PrimaryCta />
-            <a
-              href="#whats-included"
-              className="px-7 py-3 rounded-lg text-sm font-semibold"
-              style={{ border: `1px solid ${border}`, color: textPrimary }}
-            >
-              See what&apos;s included
-            </a>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
-            <span className="text-lg font-semibold" style={{ color: textPrimary }}>
-              {PRICE_DISPLAY}
-            </span>
-            <span className="text-sm" style={{ color: textMuted }}>
-              {PRICE_NOTE}
-            </span>
-            <span
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
-              style={{
-                background: 'rgba(45,212,191,0.08)',
-                border: '1px solid rgba(45,212,191,0.3)',
-                color: secondary,
-              }}
-            >
-              Digital product · delivered electronically
-            </span>
+            <SecondaryLink href="/products/ai-engineering-starter-kit/preview/">
+              Preview the six tiers, free
+            </SecondaryLink>
           </div>
         </div>
       </section>
 
-      {/* Problem */}
+      {/* The question that's coming */}
       <section className="py-24 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: accent }}>
-              The Problem
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: textPrimary }}>
-              The teams that win are the ones who can trust what AI produces
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {problems.map((p) => (
-              <div
-                key={p.title}
-                className="rounded-xl p-6 flex flex-col gap-4"
-                style={{ background: bg, border: `1px solid ${border}` }}
+        <div className="max-w-3xl mx-auto flex flex-col gap-5">
+          <SectionHeading
+            eyebrow="The question"
+            title="“Who reviewed the AI-written code?” is a due-diligence question"
+          />
+          <p className="text-base leading-relaxed" style={{ color: textMuted }}>
+            It can come up in a customer’s security questionnaire, on an insurance application, or
+            when an auditor samples your changes.
+          </p>
+          <p className="text-base leading-relaxed" style={{ color: textMuted }}>
+            “We review everything” isn’t an answer. A record is. The Starter Kit gives you the rules
+            that decide what gets reviewed, by whom and how deeply, and the templates that record it.
+          </p>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="py-24 px-6" style={{ background: bg }}>
+        <div className="max-w-5xl mx-auto">
+          <SectionHeading eyebrow="How it works" title="Classify, route, approve, record" />
+          <ol className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {steps.map((s, i) => (
+              <li
+                key={s.title}
+                className="rounded-xl p-6 flex flex-col gap-3"
+                style={{ background: surface, border: `1px solid ${border}` }}
               >
+                <span className="text-xs font-semibold tracking-widest" style={{ color: accent }}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <h3 className="text-lg font-semibold" style={{ color: textPrimary }}>
-                  {p.title}
+                  {s.title}
                 </h3>
                 <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
-                  {p.body}
+                  {s.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-12 overflow-x-auto rounded-xl" style={{ border: `1px solid ${border}` }}>
+            <table className="w-full text-sm text-left">
+              <caption className="sr-only">The six risk tiers and the human approvals each needs</caption>
+              <thead style={{ background: surface }}>
+                <tr>
+                  {['Tier', 'What it covers', 'Human approvals'].map((h) => (
+                    <th key={h} scope="col" className="px-4 py-3 font-semibold" style={{ color: textPrimary }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {tierRows.map((r) => (
+                  <tr key={r.tier} style={{ borderTop: `1px solid ${border}` }}>
+                    <th scope="row" className="px-4 py-3 font-semibold" style={{ color: accent }}>
+                      {r.tier}
+                    </th>
+                    <td className="px-4 py-3" style={{ color: textMuted }}>
+                      {r.covers}
+                    </td>
+                    <td className="px-4 py-3" style={{ color: textMuted }}>
+                      {r.approvals}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm text-center mt-6" style={{ color: textMuted }}>
+            The full definitions and examples are in the{' '}
+            <Link
+              href="/products/ai-engineering-starter-kit/preview/"
+              className="font-semibold"
+              style={{ color: accent }}
+            >
+              free preview
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      {/* Gaps */}
+      <section className="py-24 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
+        <div className="max-w-6xl mx-auto">
+          <SectionHeading eyebrow="What the rules cover" title="Closes the gaps most AI review setups miss" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {gaps.map((g) => (
+              <div
+                key={g.title}
+                className="rounded-xl p-6 flex flex-col gap-3"
+                style={{ background: bg, border: `1px solid ${border}` }}
+              >
+                <h3 className="text-base font-semibold" style={{ color: textPrimary }}>
+                  {g.title}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
+                  {g.body}
                 </p>
               </div>
             ))}
@@ -250,41 +426,26 @@ export default function AiEngineeringStarterKitPage() {
         </div>
       </section>
 
-      {/* Solution */}
+      {/* Works with what you have */}
       <section className="py-24 px-6" style={{ background: bg }}>
-        <div className="max-w-4xl mx-auto flex flex-col gap-6">
-          <div className="text-center mb-6">
-            <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: accent }}>
-              The Solution
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: textPrimary }}>
-              A governance system you can run, not a slide deck
-            </h2>
-          </div>
-          <p className="text-base leading-relaxed" style={{ color: textMuted }}>
-            The Starter Kit packages a complete operating model for AI-assisted delivery. Every
-            change is risk-classified before it is reviewed, routed to the right reviewers and the
-            right AI model, checked against an explicit governance policy, and gated by branch
-            protection before it can merge. You change the policy in one place and the whole
-            organization moves together.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <div className="max-w-4xl mx-auto">
+          <SectionHeading eyebrow="Fits your stack" title="Works with what you already have" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              'Risk is classified before it is reviewed — tiers L1 to L6 set the rigor.',
-              'The system enforces; people judge. Automation handles bookkeeping.',
-              'Routing is explicit, to both reviewers and AI models.',
-              'Nothing high-risk merges unseen — branch protection makes the gate non-optional.',
-            ].map((point) => (
+              ['Tool-neutral.', 'Each concept is mapped to GitHub Actions, GitLab CI and generic CI.'],
+              ['Model-neutral.', 'Use the AI model you choose for the review step.'],
+              ['Nothing to subscribe to.', 'The rules, tiers and records live in your own repositories.'],
+            ].map(([t, b]) => (
               <div
-                key={point}
-                className="flex items-start gap-3 rounded-lg p-4"
+                key={t}
+                className="rounded-lg p-5 flex flex-col gap-2"
                 style={{ background: surface, border: `1px solid ${border}` }}
               >
-                <span className="shrink-0 mt-0.5">
-                  <CheckIcon />
+                <span className="text-sm font-semibold" style={{ color: textPrimary }}>
+                  {t}
                 </span>
-                <span className="text-sm leading-relaxed" style={{ color: textPrimary }}>
-                  {point}
+                <span className="text-sm leading-relaxed" style={{ color: textMuted }}>
+                  {b}
                 </span>
               </div>
             ))}
@@ -292,21 +453,14 @@ export default function AiEngineeringStarterKitPage() {
         </div>
       </section>
 
-      {/* What's Included */}
+      {/* What you get */}
       <section
         id="whats-included"
         className="py-24 px-6"
         style={{ background: surface, borderTop: `1px solid ${border}` }}
       >
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: accent }}>
-              What&apos;s Included
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: textPrimary }}>
-              Five deliverables, ready to adopt
-            </h2>
-          </div>
+          <SectionHeading eyebrow={`What you get today (v${KIT_VERSION})`} title="Five deliverables, ready to adopt" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {included.map((item, i) => (
               <div
@@ -326,87 +480,156 @@ export default function AiEngineeringStarterKitPage() {
               </div>
             ))}
           </div>
+          <p className="text-sm leading-relaxed text-center max-w-2xl mx-auto mt-10" style={{ color: textMuted }}>
+            More than 30,000 words of plain Markdown that drops straight into your repository or wiki.{' '}
+            <Link
+              href="/products/ai-engineering-starter-kit/changes/"
+              className="font-semibold"
+              style={{ color: accent }}
+            >
+              What changed in each version
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* Target customer */}
+      {/* Version 1.1 */}
       <section className="py-24 px-6" style={{ background: bg }}>
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: accent }}>
-              Who It&apos;s For
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: textPrimary }}>
-              Built for teams that ship AI-assisted code and own the risk
+        <div className="max-w-3xl mx-auto flex flex-col gap-6">
+          <SectionHeading eyebrow="Included with your purchase" title="Version 1.1 (planned)" />
+          <ul className="flex flex-col gap-3">
+            {planned.map((p) => (
+              <li key={p} className="flex items-start gap-3">
+                <span className="shrink-0 mt-0.5">
+                  <CheckIcon />
+                </span>
+                <span className="text-base leading-relaxed" style={{ color: textMuted }}>
+                  {p}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-base leading-relaxed" style={{ color: textPrimary }}>
+            Buy {KIT_VERSION} today and we’ll email you version 1.1 when it ships, at no extra charge.
+          </p>
+        </div>
+      </section>
+
+      {/* Who it's for / not for */}
+      <section className="py-24 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div>
+            <h2 className="text-2xl font-bold mb-6" style={{ color: textPrimary }}>
+              Who it’s for
             </h2>
+            <div className="flex flex-col gap-4">
+              {forWho.map((a) => (
+                <div key={a.title} className="rounded-xl p-5" style={{ background: bg, border: `1px solid ${border}` }}>
+                  <h3 className="text-base font-semibold" style={{ color: textPrimary }}>
+                    {a.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed mt-1" style={{ color: textMuted }}>
+                    {a.body}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {audience.map((a) => (
-              <div
-                key={a.title}
-                className="rounded-xl p-6 flex flex-col gap-2"
-                style={{ background: surface, border: `1px solid ${border}` }}
-              >
-                <h3 className="text-base font-semibold" style={{ color: textPrimary }}>
-                  {a.title}
-                </h3>
-                <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
-                  {a.body}
-                </p>
+          <div>
+            <h2 className="text-2xl font-bold mb-6" style={{ color: textPrimary }}>
+              Who it’s not for
+            </h2>
+            <div className="flex flex-col gap-4">
+              {notFor.map((a) => (
+                <div key={a.title} className="rounded-xl p-5" style={{ background: bg, border: `1px solid ${border}` }}>
+                  <h3 className="text-base font-semibold" style={{ color: textPrimary }}>
+                    {a.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed mt-1" style={{ color: textMuted }}>
+                    {a.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Built by */}
+      <section className="py-24 px-6" style={{ background: bg }}>
+        <div className="max-w-3xl mx-auto flex flex-col gap-4">
+          <SectionHeading eyebrow="Built by Terra Pay X Labs" title="We use it ourselves" />
+          <p className="text-base leading-relaxed" style={{ color: textMuted }}>
+            We use the same risk tiers, AI review and merge gates on our own repositories. Terra Pay X
+            sells and delivers this kit through our own production checkout. The wider payments
+            platform is still being built.
+          </p>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-24 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
+        <div className="max-w-3xl mx-auto">
+          <SectionHeading eyebrow="FAQ" title="Questions buyers ask" />
+          <dl className="flex flex-col gap-6">
+            {faq.map((f) => (
+              <div key={f.q} className="rounded-xl p-6" style={{ background: bg, border: `1px solid ${border}` }}>
+                <dt className="text-base font-semibold" style={{ color: textPrimary }}>
+                  {f.q}
+                </dt>
+                <dd className="text-sm leading-relaxed mt-2" style={{ color: textMuted }}>
+                  {f.a}
+                </dd>
               </div>
             ))}
-          </div>
-          <p className="text-sm leading-relaxed text-center max-w-2xl mx-auto mt-10" style={{ color: textMuted }}>
-            No prior AI-governance program is assumed. The 30-day plan is designed to take a team
-            to a working, reviewable governance process; results depend on your team and context.
-          </p>
+          </dl>
         </div>
       </section>
 
-      {/* Pricing + CTA */}
-      <section className="py-24 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
+      {/* Price */}
+      <section className="py-24 px-6" style={{ background: bg, borderTop: `1px solid ${border}` }}>
         <div className="max-w-2xl mx-auto text-center flex flex-col items-center gap-6">
-          <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: accent }}>
-            Founding Customer
+          <span className="text-5xl font-bold" style={{ color: textPrimary }}>
+            USD 299
+          </span>
+          <p className="text-lg font-semibold" style={{ color: textPrimary }}>
+            One payment. Your whole organisation.
           </p>
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-5xl font-bold" style={{ color: textPrimary }}>
-              {PRICE_DISPLAY}
-            </span>
-            <span className="text-sm" style={{ color: textMuted }}>
-              {PRICE_NOTE}
-            </span>
-          </div>
-          {/* RI-2: "delivered electronically after purchase — there is nothing to ship" read as
-              immediate. The actual process (FRPE-001 delivery runbook) sends the package after
-              payment verification. Founder's formulation, 2026-07-27. DEA-1B (2026-12): sending
-              became automatic, so "we confirm you received it" was dropped (nothing confirms
-              receipt); Founder chose to keep stating no timeframe (T2-a).
-
-              Deliberately states no delivery timeframe. SPV-1 measured settlement once, at two
-              days, and recorded that n = 1 is not an expectation. A supportable timing promise
-              needs either more settlement observations or an explicit Founder service-level
-              commitment — a commitment is a decision, not an observation, and must not be
-              derived from a single measurement. */}
-          <p className="text-base leading-relaxed" style={{ color: textMuted }}>
-            One payment. A permanent licence to use v1.0 of the kit and its templates, under our
-            Terms. Digital delivery begins after payment verification — the kit is sent to you
-            automatically by email.
-          </p>
+          <ul className="flex flex-col gap-2 text-left">
+            {[
+              `Kit v${KIT_VERSION} now, and version 1.1 when it ships`,
+              'A permanent licence under our Terms',
+              'Sent automatically by email after payment verification',
+              'A full refund within 30 days of purchase, no reason needed',
+            ].map((p) => (
+              <li key={p} className="flex items-start gap-3">
+                <span className="shrink-0 mt-0.5">
+                  <CheckIcon />
+                </span>
+                <span className="text-sm leading-relaxed" style={{ color: textMuted }}>
+                  {p}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {/* RI-2 / DEA-1B: deliberately states no delivery timeframe (see the 1.0.3 page's note;
+              SPV-1 measured settlement once, n = 1 is not an expectation). */}
           {/* LC-1 TAX-1/2 D4 (Niko approved 2026-12-05). Monaco and the Isle of Man are left out
               here for brevity; they are in the Terms ("Who can buy") and enforced at checkout. */}
           <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
             Not available to consumers in the EU or UK. Businesses there can buy with a VAT number.
           </p>
           <PrimaryCta />
-          {!ctaConfigured && (
-            <p className="text-xs leading-relaxed max-w-md" style={{ color: textMuted }}>
-              Secure checkout is being finalized. Contact us to reserve founding-customer pricing
-              and we&apos;ll send your payment link directly.
-            </p>
-          )}
+          <CtaFallbackNote />
           <p className="text-xs" style={{ color: textMuted }}>
-            Questions before buying?{' '}
+            <Link href="/terms/" className="font-semibold" style={{ color: accent }}>
+              Terms
+            </Link>
+            {' · '}
+            <Link href="/refunds/" className="font-semibold" style={{ color: accent }}>
+              Refund Policy
+            </Link>
+            {' · '}Questions before buying?{' '}
             <Link href="/contact" className="font-semibold" style={{ color: accent }}>
               Talk to Terra Pay X Labs
             </Link>
