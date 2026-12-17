@@ -14,7 +14,7 @@ import Link from 'next/link';
 
 const TITLE = 'Halfpine: a budget workbook for irregular income (coming soon)';
 const DESCRIPTION =
-  'Halfpine is a budget workbook for irregular income, for Google Sheets and Excel. Coming soon. Sold by Terra Pay X, Inc.';
+  'Halfpine is a budget workbook for irregular income, for Google Sheets and Excel. Coming soon. To be sold by Terra Pay X, Inc.';
 const URL = 'https://terrapayx.com/shop/halfpine/';
 
 export const metadata: Metadata = {
@@ -84,7 +84,7 @@ export default function HalfpinePage() {
         </p>
 
         <p className="mt-6 text-base leading-relaxed" style={{ color: MUTED }}>
-          Halfpine is sold by Terra Pay X, Inc. See our{' '}
+          Halfpine will be sold by Terra Pay X, Inc. See our{' '}
           <Link href="/terms/" className="-my-3.5 inline-block py-3.5 underline underline-offset-4" style={{ color: PINE }}>
             Terms
           </Link>{' '}
