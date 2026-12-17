@@ -4,6 +4,7 @@ import './globals.css';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { ObservationProvider } from '@/observation';
+import { siteVerification } from './site-verification';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     'Terra Pay X',
   ],
   authors: [{ name: 'Terra Pay X' }],
+  verification: siteVerification,
   openGraph: {
     title: 'Terra Pay X — Governed AI Engineering & Payments Infrastructure',
     description:
