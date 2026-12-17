@@ -14,6 +14,7 @@ import { CONTRACT_VERSION, type ObservationEvent, type ObservationEventType, typ
 import { getOrCaptureAttribution, type Attribution, type LocationLike } from './attribution';
 import { getOrCreateSessionId, getOrCreateVisitorId, type StorageLike } from './identity';
 import { validateObservationEvent } from './validate';
+import { isInternalBrowser } from './internal';
 import type { ObservationAdapter } from './adapter';
 
 export interface ObservationClientDeps {
@@ -102,6 +103,10 @@ export class ObservationClient {
     if (ctx.page) event.page = ctx.page;
     if (ctx.resource) event.resource = ctx.resource;
     if (ctx.metadata && Object.keys(ctx.metadata).length > 0) event.metadata = ctx.metadata;
+    // Internal-traffic marker (internal.ts): our own browsers label their events so counts exclude them.
+    if (isInternalBrowser(this.deps.local, this.deps.location)) {
+      event.metadata = { ...(event.metadata ?? {}), internal: true };
+    }
 
     return event;
   }
