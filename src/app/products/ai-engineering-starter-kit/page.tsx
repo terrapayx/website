@@ -563,8 +563,8 @@ export default function AiEngineeringStarterKitPage() {
         <div className="max-w-3xl mx-auto flex flex-col gap-4">
           <SectionHeading eyebrow="Built by Terra Pay X Labs" title="We use it ourselves" />
           <p className="text-base leading-relaxed" style={{ color: textMuted }}>
-            We use the same risk tiers, AI review and merge gates on our own repositories. Terra Pay X
-            sells and delivers this kit through our own production checkout. The wider payments
+            We use the kit’s risk tiers and AI review on our own repositories. Terra Pay X sells and
+            delivers this kit through our own production checkout. The wider payments
             platform is still being built.
           </p>
         </div>
