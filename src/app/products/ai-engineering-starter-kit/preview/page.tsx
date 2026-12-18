@@ -196,7 +196,7 @@ export default function StarterKitPreviewPage() {
           </h2>
           <p className="text-base leading-relaxed" style={{ color: textMuted }}>
             Approval rules, routing, escalation, the CI blueprint, six templates and a 30-day rollout
-            plan. USD 299, one payment, your whole organisation, version 1.1 included.
+            plan. USD 299, one payment, your whole organisation, version 1.1 included when it ships.
           </p>
           <PrimaryCta />
           <CtaFallbackNote />

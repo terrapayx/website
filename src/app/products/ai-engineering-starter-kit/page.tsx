@@ -164,7 +164,7 @@ const forWho = [
   },
   {
     title: 'Payments, fintech, healthcare and infrastructure teams',
-    body: 'Who must be able to show that unreviewed AI output never merges.',
+    body: 'Who need a documented way to show that AI-written code is reviewed before it merges.',
   },
 ];
 
@@ -311,7 +311,7 @@ export default function AiEngineeringStarterKitPage() {
             ))}
           </ul>
           <p className="text-base font-semibold pt-1" style={{ color: textPrimary }}>
-            USD 299 · one payment · your whole organisation · version 1.1 included
+            USD 299 · one payment · your whole organisation · version 1.1 included when it ships
           </p>
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <PrimaryCta />
@@ -409,7 +409,7 @@ export default function AiEngineeringStarterKitPage() {
       {/* Gaps */}
       <section className="py-24 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
         <div className="max-w-6xl mx-auto">
-          <SectionHeading eyebrow="What the rules cover" title="Closes the gaps most AI review setups miss" />
+          <SectionHeading eyebrow="What the rules cover" title="Gaps the rules address" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {gaps.map((g) => (
               <div
@@ -513,7 +513,7 @@ export default function AiEngineeringStarterKitPage() {
             ))}
           </ul>
           <p className="text-base leading-relaxed" style={{ color: textPrimary }}>
-            Buy {KIT_VERSION} today and we’ll email you version 1.1 when it ships, at no extra charge.
+            Buy {KIT_VERSION} today and we’ll email you version 1.1 at no extra charge when we release it. We haven’t set a release date.
           </p>
         </div>
       </section>
@@ -603,7 +603,7 @@ export default function AiEngineeringStarterKitPage() {
               `Kit v${KIT_VERSION} now, and version 1.1 when it ships`,
               'A permanent licence under our Terms',
               'Sent automatically by email after payment verification',
-              'A full refund within 30 days of purchase, no reason needed',
+              'A full refund if you ask within 30 days of purchase, no reason needed (see the Refund Policy for the one exception)',
             ].map((p) => (
               <li key={p} className="flex items-start gap-3">
                 <span className="shrink-0 mt-0.5">
