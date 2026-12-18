@@ -31,7 +31,7 @@ export default function TermsPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="6 December 2026"
+      updated="18 December 2026"
       intro="These terms govern the purchase and use of products sold on this site. They are short because we sell one thing."
     >
       <LegalSection heading="Who you are contracting with">
@@ -66,6 +66,14 @@ export default function TermsPage(): React.JSX.Element {
           <strong style={{ color: strong }}>not</strong> a subscription, and it does not entitle you
           to future major versions, to support, or to consulting time. If we release a v2.0 we may
           offer it separately.
+        </p>
+        {/* Kit 1.1 (legal-advisor read A2, 2026-12-18; Niko chose "refund you on request"): the kit
+            page and /changes/ say 1.1 will be emailed to earlier buyers, so the Terms say the same. */}
+        <p>
+          Version 1.1 of the kit is planned. We intend to email it, at no extra charge, to buyers of
+          version 1.0.x whose orders have not been refunded or disputed. We have not set a release
+          date. It is licensed under these terms. If we decide not to release it, we will tell you on
+          this site and refund you on request.
         </p>
       </LegalSection>
 
