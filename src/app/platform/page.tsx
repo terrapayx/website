@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Platform — Terra Pay X',
   description:
-    'Terra Pay X Platform: secure, observable, and operationally resilient payments infrastructure built on ECS Fargate, OpenTelemetry, PostgreSQL, and AWS-native services.',
+    'Terra Pay X Platform: secure, observable, and operationally resilient payments infrastructure built on AWS Lambda and ECS Fargate, OpenTelemetry, PostgreSQL, and AWS-native services.',
   openGraph: {
     title: 'Platform — Terra Pay X',
     description:
@@ -47,7 +47,7 @@ const architectureLayers = [
 ];
 
 const techDetails = [
-  { label: 'ECS Fargate', desc: 'Container compute' },
+  { label: 'Lambda + ECS Fargate', desc: 'Serverless and container compute' },
   { label: 'WAF + TLS', desc: 'Edge security' },
   { label: 'PostgreSQL', desc: 'Primary data store' },
   { label: 'Redis', desc: 'Cache and session' },

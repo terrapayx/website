@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     'AI engineering systems',
     'payments infrastructure',
     'cloud-native',
+    'AWS Lambda',
     'ECS Fargate',
     'OpenTelemetry',
     'AI governance',
