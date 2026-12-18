@@ -215,7 +215,7 @@ export default function AboutPage() {
               <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
                 Terra Pay X is building cloud-native payments infrastructure powered by modern cloud
                 architecture and AI governance engineering. The Terra Pay X Platform is our core
-                product — an AI-governed financial infrastructure system built on ECS Fargate,
+                product — an AI-governed financial infrastructure system built on AWS Lambda and ECS Fargate,
                 OpenTelemetry, PostgreSQL, and AWS-native services with financial-grade reliability
                 standards.
               </p>

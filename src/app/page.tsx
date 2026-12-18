@@ -153,7 +153,7 @@ function Divisions() {
 
             <p className="text-sm leading-relaxed" style={{ color: textMuted }}>
               Secure, observable, and operationally resilient payments infrastructure built
-              on ECS Fargate, OpenTelemetry, PostgreSQL, and AWS-native services — governed
+              on AWS Lambda and ECS Fargate, OpenTelemetry, PostgreSQL, and AWS-native services — governed
               by the same AI engineering workflows we deploy for clients.
             </p>
 
