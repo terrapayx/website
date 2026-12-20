@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
-import { Manrope } from 'next/font/google';
 import Link from 'next/link';
 
-// Halfpine coming-soon page (M-1, plan HALFPINE-COMING-SOON-PLAN-2026-12-17, Marcus PASS).
-//
-// A pin landing page for a product that is not on sale yet. Deliberately absent: any sign-up form
-// or email capture, any pixel or third-party script, a cookie banner, a price and a buy button.
-// Wording is data-only: what the sheet does, never advice or an outcome ("save", "free", budgeting
-// methods). There is no product surface marker either: no product exists yet, so a product-viewed
-// event would be false. The landed event still records utm_content (observation/attribution.ts).
-//
-// The page sets its own title, description, openGraph AND twitter metadata, so nothing inherits
-// the Terra Pay X platform lines from the root layout.
+import { HALFPINE_PAYMENT_URL, HALFPINE_PRICE_USD, HALFPINE_VERSION } from './halfpine-config';
 
-const TITLE = 'Halfpine: a budget workbook for irregular income (coming soon)';
-const DESCRIPTION =
-  'Halfpine is a budget workbook for irregular income, for Google Sheets and Excel. Coming soon. To be sold by Terra Pay X, Inc.';
+// Halfpine product page (plan HALFPINE-PRODUCT-BUILD-PLAN-2026-12-18 §3, Marcus PASS + ADDENDUM-1).
+// It replaces the coming-soon page at the same URL, so existing pin links keep working.
+//
+// DRAFT. Merging this page IS publication and needs Niko's launch go, after the activation script
+// has made the product and the payment link active (§3.5). Until then the link answers with a
+// redirect, not a checkout.
+//
+// The lines marked LEGAL-PENDING follow Niko's legal decisions (HALFPINE-LEGAL-DECISIONS-2026-12-20)
+// and draft R1 §6, but their final wording is not approved yet; replace them with the approved text.
+//
+// Guardrails (legal read + M-1): no "save", "free", debt, credit or "get out of" claims; no outcome
+// claims; no reviews or testimonials; no reference price; no ®. Still deliberately absent: email
+// capture, pixels or third-party scripts, a cookie banner.
+
+const TITLE = 'Halfpine: a budget workbook for irregular income';
+const DESCRIPTION = `Halfpine is a budget workbook for irregular income, for Google Sheets and Excel. $${HALFPINE_PRICE_USD}. Sold by Terra Pay X, Inc.`;
 const URL = 'https://terrapayx.com/shop/halfpine/';
 
 export const metadata: Metadata = {
@@ -26,86 +29,164 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
 };
 
-// Halfpine's own palette, the 12-20 brand (Paper, White, Ink, Muted, Pine, Mist), separate from the
-// Terra Pay X navy (design review W1, 2026-12-21).
-// Contrast on PAPER: PINE 8.93:1, INK 14.64:1, MUTED 5.47:1; on CARD (white) MUTED 5.96:1
-// (WCAG AA body text: 4.5:1).
-// The two legal links get vertical padding (py-3.5, cancelled by -my-3.5) so each tap target is
-// about 47 px tall on a phone without changing the line's layout.
-const PAPER = '#F7F5F0';
-const CARD = '#FFFFFF';
-const INK = '#1E2320';
-const MUTED = '#5C665F';
-const PINE = '#2E4A3B';
-const RULE = '#E3EAE1';
+// Halfpine's own palette (calm, paper and pine), separate from the Terra Pay X navy.
+// Contrast on PAPER: INK 13.8:1, MUTED 7.4:1, PINE 7.0:1; PAPER on PINE (the button) 7.0:1.
+const PAPER = '#F6F1E7';
+const CARD = '#FFFDF8';
+const INK = '#1C2620';
+const MUTED = '#465049';
+const PINE = '#2E5A44';
+const RULE = '#DDD3C1';
 
-// The Halfpine wordmark: lowercase, "half" at 800 and "pine" at 400. Manrope is loaded here only
-// (next/font self-hosts it at build time: no request to a third-party font host); the body stays
-// Inter from the root layout.
-const wordmark = Manrope({ subsets: ['latin'], weight: ['400', '800'], display: 'swap' });
+const PRICE = `$${HALFPINE_PRICE_USD}`;
 
-const willDo = [
-  'Log income when it arrives and spending as it happens.',
-  'See each month, and the whole year, at a glance.',
-  'See what is left to plan for the month.',
+// What the released workbook (1.0.0) actually contains: one line per tab, from its Start Here tab.
+const tabs: Array<{ name: string; does: string }> = [
+  { name: 'Setup', does: 'Your income sources, regular bills (due day and amount) and the categories you plan for.' },
+  { name: 'Income', does: 'Log each payment when it arrives. Every month goes in the same list.' },
+  { name: 'Spending', does: 'Log each purchase with a category picked from a dropdown.' },
+  { name: 'Bills', does: 'Mark each bill paid. Unpaid bills are highlighted.' },
+  { name: 'Month', does: 'Pick a month: received, planned, left to plan, spent, bills due and paid.' },
+  { name: 'Year', does: 'Pick a year: income received by month, as a table and a chart.' },
 ];
+
+const linkClass = '-my-3.5 inline-block py-3.5 underline underline-offset-4';
+
+function BuyButton() {
+  return (
+    <a
+      href={HALFPINE_PAYMENT_URL}
+      className="inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-base font-semibold"
+      style={{ backgroundColor: PINE, color: PAPER }}
+      data-observe-surface="commerce-cta"
+      data-observe-product="halfpine"
+    >
+      Buy Halfpine for {PRICE}
+    </a>
+  );
+}
+
+function Dot() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full"
+      style={{ backgroundColor: PINE }}
+    />
+  );
+}
 
 export default function HalfpinePage() {
   return (
-    <main style={{ backgroundColor: PAPER, color: INK }} className="min-h-screen">
+    <main
+      style={{ backgroundColor: PAPER, color: INK }}
+      className="min-h-screen"
+      data-observe-surface="product"
+      data-observe-product="halfpine"
+    >
       <div className="mx-auto max-w-xl px-5 pb-16 pt-14 sm:pt-20">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em]" style={{ color: PINE }}>
-          Coming soon
-        </p>
-        <h1
-          aria-label="Halfpine"
-          className={`${wordmark.className} mt-3 text-5xl lowercase tracking-[-0.02em] sm:text-6xl`}
-          style={{ color: PINE }}
-        >
-          <span style={{ fontWeight: 800 }}>half</span>
-          <span style={{ fontWeight: 400 }}>pine</span>
-        </h1>
+        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Halfpine</h1>
         <p className="mt-4 text-xl leading-snug sm:text-2xl">
           A budget workbook for irregular income.
         </p>
+        <p className="mt-4 text-base leading-relaxed" style={{ color: MUTED }}>
+          For when your income arrives in uneven amounts at uneven times. Log money as it comes in
+          and goes out, then see each month and the whole year from your own numbers.
+        </p>
 
         <section
-          aria-labelledby="what-it-will-do"
+          aria-labelledby="buy"
           className="mt-10 rounded-2xl border p-6"
           style={{ backgroundColor: CARD, borderColor: RULE }}
         >
-          <h2 id="what-it-will-do" className="text-lg font-semibold">
-            What it will do
+          <h2 id="buy" className="sr-only">
+            Buy Halfpine
           </h2>
-          <ul className="mt-4 space-y-3 text-base leading-relaxed">
-            {willDo.map((line) => (
-              <li key={line} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: PINE }}
-                />
-                <span>{line}</span>
+          <p className="text-4xl font-bold tracking-tight">{PRICE}</p>
+          <p className="mt-2 text-base leading-relaxed">
+            One-time purchase. Version {HALFPINE_VERSION}, delivered by email: the Excel file
+            attached, plus a link to make your own Google Sheets copy.
+          </p>
+          <div className="mt-5">
+            <BuyButton />
+          </div>
+          {/* LEGAL-PENDING: final wording for each line below comes from the approved legal text. */}
+          <ul className="mt-6 space-y-2 border-t pt-4 text-sm leading-relaxed" style={{ borderColor: RULE, color: MUTED }}>
+            <li>Works in Google Sheets and Microsoft Excel. Not Apple Numbers.</li>
+            <li>
+              Refund within 30 days of purchase, no reason needed. See the{' '}
+              <Link href="/refunds/" className={linkClass} style={{ color: PINE }}>
+                Refund Policy
+              </Link>
+              .
+            </li>
+            <li>
+              For you and your household, including your own freelance income. Not for use with
+              paying clients, and not for resale. See the{' '}
+              <Link href="/terms/" className={linkClass} style={{ color: PINE }}>
+                Terms
+              </Link>
+              .
+            </li>
+            <li>Not available to consumers in the EU, the UK, Monaco or the Isle of Man.</li>
+            <li>You must be 18 or older to buy.</li>
+            <li>A tool for your own records, not financial advice.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="inside" className="mt-12">
+          <h2 id="inside" className="text-lg font-semibold">
+            What&apos;s inside
+          </h2>
+          <ul className="mt-4 space-y-4 text-base leading-relaxed">
+            {tabs.map((t) => (
+              <li key={t.name} className="flex gap-3">
+                <Dot />
+                <span>
+                  <span className="font-semibold">{t.name}.</span> {t.does}
+                </span>
               </li>
             ))}
           </ul>
-          <p className="mt-5 border-t pt-4 text-base" style={{ borderColor: RULE }}>
-            Made for Google Sheets and Microsoft Excel. Not Apple Numbers.
+          <p className="mt-6 text-base leading-relaxed" style={{ color: MUTED }}>
+            It opens with three months of fictional example data so you can see it working. One
+            switch on the Setup tab hides the examples from every total.
           </p>
         </section>
 
-        <p className="mt-8 text-base leading-relaxed" style={{ color: MUTED }}>
-          When it launches, Halfpine won&apos;t be available to consumers in the European Union, the
-          United Kingdom, Monaco or the Isle of Man.
-        </p>
+        <section
+          aria-labelledby="how"
+          className="mt-12 rounded-2xl border p-6"
+          style={{ backgroundColor: CARD, borderColor: RULE }}
+        >
+          <h2 id="how" className="text-lg font-semibold">
+            How you get it
+          </h2>
+          <ol className="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed">
+            <li>Pay on the Terra Pay X checkout page.</li>
+            <li>
+              An email arrives with the workbook attached as an Excel file, and a &ldquo;Make a
+              copy&rdquo; link for Google Sheets (you need to be signed in to Google).
+            </li>
+            <li>The attached file is the original. If you lose it, reply to the email and we&apos;ll send it again.</li>
+          </ol>
+          <div className="mt-6">
+            <BuyButton />
+          </div>
+        </section>
 
-        <p className="mt-6 text-base leading-relaxed" style={{ color: MUTED }}>
-          Halfpine is a brand of Terra Pay X, Inc., which will sell it. See our{' '}
-          <Link href="/terms/" className="-my-3.5 inline-block py-3.5 underline underline-offset-4" style={{ color: PINE }}>
+        {/* LEGAL-PENDING: the seller line's final wording. */}
+        <p className="mt-10 text-base leading-relaxed" style={{ color: MUTED }}>
+          Sold by Terra Pay X, Inc. Halfpine is a brand of Terra Pay X, Inc. See our{' '}
+          <Link href="/terms/" className={linkClass} style={{ color: PINE }}>
             Terms
+          </Link>
+          ,{' '}
+          <Link href="/refunds/" className={linkClass} style={{ color: PINE }}>
+            Refund Policy
           </Link>{' '}
           and{' '}
-          <Link href="/privacy/" className="-my-3.5 inline-block py-3.5 underline underline-offset-4" style={{ color: PINE }}>
+          <Link href="/privacy/" className={linkClass} style={{ color: PINE }}>
             Privacy Policy
           </Link>
           .

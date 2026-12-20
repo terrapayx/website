@@ -24,9 +24,10 @@ describe('Halfpine product config (reviewed values)', () => {
     expect(u.hash).toBe('');
   });
 
-  it('the coming-soon page does not use the buy link (publication is a separate merge)', () => {
+  it('the product page buys through this config only (no other payment URL in the page)', () => {
     const page = readFileSync(join(__dirname, 'page.tsx'), 'utf8');
-    expect(page).not.toContain('halfpine-config');
+    expect(page).toContain("from './halfpine-config'");
+    expect(page).toContain('href={HALFPINE_PAYMENT_URL}');
     expect(page).not.toContain('pay.terrapayx.com');
   });
 });
