@@ -75,16 +75,17 @@ export default function HalfpinePage() {
             ))}
           </ul>
           <p className="mt-5 border-t pt-4 text-base" style={{ borderColor: RULE }}>
-            Works in Google Sheets and Microsoft Excel. Not Apple Numbers.
+            Made for Google Sheets and Microsoft Excel. Not Apple Numbers.
           </p>
         </section>
 
         <p className="mt-8 text-base leading-relaxed" style={{ color: MUTED }}>
-          When it launches, Halfpine won&apos;t be available to consumers in the EU or UK.
+          When it launches, Halfpine won&apos;t be available to consumers in the European Union, the
+          United Kingdom, Monaco or the Isle of Man.
         </p>
 
         <p className="mt-6 text-base leading-relaxed" style={{ color: MUTED }}>
-          Halfpine will be sold by Terra Pay X, Inc. See our{' '}
+          Halfpine is a brand of Terra Pay X, Inc., which will sell it. See our{' '}
           <Link href="/terms/" className="-my-3.5 inline-block py-3.5 underline underline-offset-4" style={{ color: PINE }}>
             Terms
           </Link>{' '}

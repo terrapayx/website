@@ -21,9 +21,13 @@
 //     have.
 //
 // PLACEHOLDERS the Founder must complete before publishing are marked TODO.
+//
+// Halfpine wording: HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20 §4 (sha256 69748a7f…dc282),
+// approved by Niko 2026-12-20.
 
 import type { Metadata } from 'next';
 import LegalPage, { LegalNote, LegalSection } from '../../components/LegalPage';
+import { R3_PUBLICATION_DATE } from '../legal-dates';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — Terra Pay X',
@@ -35,16 +39,22 @@ export default function PrivacyPage(): React.JSX.Element {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="6 December 2026"
+      updated={R3_PUBLICATION_DATE}
       intro="This describes what we collect, why we collect it, how long we keep it, and how to have it removed. It is written to be checked against what the site actually does."
     >
       <LegalSection heading="Who we are">
         <p>
           Terra Pay X, Inc. is a United States corporation operating{' '}
-          <strong style={{ color: '#E2EBF8' }}>terrapayx.com</strong>. We are the controller of the
-          personal data described here. Contact us about anything on this page at{' '}
+          <strong style={{ color: '#E2EBF8' }}>terrapayx.com</strong>. This includes the Halfpine
+          pages at terrapayx.com/shop/halfpine/. Halfpine is a brand of Terra Pay X, Inc., and we
+          are the controller of the personal data described here for both. We are the controller of
+          the personal data described here. Contact us about anything on this page at{' '}
           <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
             labs@terrapayx.com
+          </a>
+          . For Halfpine orders you can also write to{' '}
+          <a href="mailto:orders@terrapayx.com" style={{ color: '#38BDF8' }}>
+            orders@terrapayx.com
           </a>
           .
         </p>
@@ -77,8 +87,9 @@ export default function PrivacyPage(): React.JSX.Element {
           <strong style={{ color: '#E2EBF8' }}>We never receive or store your card details.</strong>{' '}
           Stripe processes the payment and returns to us the information we need to fulfil the
           order — your email address, the amount, and identifiers for the purchase. We use your email address to deliver the product you bought, to write to you if something
-          goes wrong with your order (for example a refund, or an order we cannot fulfil), and to tell
-          you about material changes to our terms. We never use it for marketing.
+          goes wrong with your order (for example a refund, or an order we cannot fulfil), to send you
+          a corrected file if we find an error in a product you bought, and to tell you about material
+          changes to our terms. We never use it for marketing.
         </p>
         <p>
           Stripe is an independent controller of the payment data it collects. Their handling is
@@ -96,16 +107,28 @@ export default function PrivacyPage(): React.JSX.Element {
           keeps the number itself), and whether we held the order for review. It does not store your
           name, email address or card details. We use it to record and reconcile the purchase and to
           handle refunds and disputes. We also keep a record that the purchase entitles you to the
-          kit: identifiers, its status, the kit version and the time. It contains no name or email
+          product: identifiers, its status, the product version and the time. It contains no name or email
           address.
         </p>
         <p>
-          <strong style={{ color: '#E2EBF8' }}>Sending you the kit.</strong> Stripe&apos;s payment
+          <strong style={{ color: '#E2EBF8' }}>Sending you the product.</strong> Stripe&apos;s payment
           notification includes your email address. Our system passes it once to Amazon Simple
           Email Service (Amazon SES, part of Amazon Web Services, in the United States) as the
           recipient of the delivery email. Our system does not store it. Amazon SES processes it to
           send that one message, under the safeguards described in &ldquo;Where it is stored&rdquo;
           below.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>The Halfpine Google Sheets link.</strong> The Halfpine delivery
+          email also contains a link to a Google Sheets file. If you open it and choose &ldquo;Make a
+          copy&rdquo;, Google processes that under your Google account and its own privacy policy. We
+          do not track who opens or copies the file.
+        </p>
+        <p>
+          <strong style={{ color: '#E2EBF8' }}>Your figures stay with you.</strong> The figures you enter in the
+          Halfpine workbook stay in your own Excel file or your own Google account. The Excel file
+          contains no macros, external links or data connections. We have not added any script or
+          add-on to the Google Sheets version. We do not receive what you enter.
         </p>
         <p>
           <strong style={{ color: '#E2EBF8' }}>Our mailbox.</strong> The delivery email is not
@@ -117,8 +140,9 @@ export default function PrivacyPage(): React.JSX.Element {
           record technical details of each request: the IP address, the browser&apos;s user-agent,
           the address requested (which can include a payment-link identifier) and the time. When our
           system processes a payment notification from Stripe, it also logs Stripe&apos;s checkout
-          session and payment identifiers. When it sends the kit, our system also logs the order and
-          entitlement identifiers, the kit version and the email service&apos;s message identifier.
+          session and payment identifiers. When it sends the product, our system also logs the order
+          and entitlement identifiers, the product version and the email service&apos;s message
+          identifier.
           It never logs your email address. We use these logs to keep the service secure, to prevent
           abuse and to investigate faults.
         </p>
@@ -151,12 +175,18 @@ export default function PrivacyPage(): React.JSX.Element {
           on this site. No Google Analytics, no Meta pixel, no session recording. Measurement data
           goes to infrastructure we operate and is not shared with any advertising network.
         </p>
+        <p>
+          We run Halfpine accounts on Pinterest and Instagram. If you follow or message them, that
+          platform processes your data under its own privacy policy. We do not use them to send you
+          unsolicited messages.
+        </p>
       </LegalSection>
 
       <LegalSection heading="People we contact">
         <p>
           We sometimes contact engineering leaders directly about the kit, one person at a time, at a
-          work address or work profile.
+          work address or work profile. This section is about the Starter Kit. We do not contact
+          Halfpine buyers or visitors unsolicited.
         </p>
         <ul className="list-disc pl-5 flex flex-col gap-1">
           <li>
@@ -291,7 +321,11 @@ export default function PrivacyPage(): React.JSX.Element {
           <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
             labs@terrapayx.com
           </a>{' '}
-          and we will respond within 30 days.
+          (or{' '}
+          <a href="mailto:orders@terrapayx.com" style={{ color: '#38BDF8' }}>
+            orders@terrapayx.com
+          </a>{' '}
+          for Halfpine) and we will respond within 30 days.
         </p>
         <p>
           One practical limit, stated plainly: the browsing identifiers are random and not connected
@@ -319,8 +353,8 @@ export default function PrivacyPage(): React.JSX.Element {
 
       <LegalSection heading="Children">
         <p>
-          This site is not directed at children, and we do not knowingly collect data from anyone
-          under 16. If you believe we have, tell us and we will delete it.
+          This site is not directed at anyone under 18, and we do not knowingly collect data from
+          anyone under 18. If you believe we have, tell us and we will delete it.
         </p>
       </LegalSection>
 

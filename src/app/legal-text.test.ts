@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import { R3_PUBLICATION_DATE } from './legal-dates';
+import { allText, blocks, fold } from './legal-text';
+import pre from './pre-r3-text.fixture.json';
+import r3 from './r3-approved-text.fixture.json';
+import PrivacyPage from './privacy/page';
+import RefundsPage from './refunds/page';
+import ComingSoonPage from './shop/halfpine/page';
+import TermsArchive from './terms/2026-12-18/page';
+import TermsPage, { metadata as termsMetadata } from './terms/page';
+
+// Halfpine R3 (HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20, sha256 69748a7f…dc282, approved by Niko
+// 2026-12-20). Two directions:
+//   1. every approved R3 string is on its page, word for word (r3-approved-text.fixture.json, built
+//      from the R3 file itself);
+//   2. every visible block of the pre-R3 page (pre-r3-text.fixture.json, rendered from website main
+//      b223a043) is still on the page unchanged, unless it is one of the blocks R3 rewrites (listed
+//      below by their opening words). That is what keeps the kit text word for word.
+
+const pages = {
+  terms: TermsPage,
+  refunds: RefundsPage,
+  privacy: PrivacyPage,
+  comingSoon: ComingSoonPage,
+} as const;
+type Key = keyof typeof pages;
+
+/** Pre-R3 blocks that R3 rewrites, by opening words. Anything else must survive unchanged. */
+const REWRITTEN: Record<Key, string[]> = {
+  terms: [
+    'These terms govern the purchase and use of products sold on this site. They are short', // intro
+    'Last updated', // the date line
+    'One product: the AI Engineering System Starter Kit', // "One product: the" becomes "The"
+    'You can buy the kit from most countries.', // paragraph 1 of "Who can buy"
+    'If we receive an order from one of those places without a matching VAT number', // paragraph 4
+    'The kit is delivered automatically by email', // Delivery paragraph 1
+    'If it has not arrived, check your spam folder', // the LegalNote
+    'What the kit is not', // heading renamed
+    'If you breach the licence terms above', // Ending things
+    'If you are a consumer, none of this deprives you', // Governing law paragraph 2
+  ],
+  refunds: [
+    'Thirty days, no questions asked', // intro
+    'Last updated',
+    'If you bought the AI Engineering System Starter Kit and it is not what you needed', // policy p1
+    'We know a digital product cannot be handed back', // LegalNote last sentence
+    'Email labs@terrapayx.com from the address you used at checkout', // How to ask
+    'If we fail to deliver the kit to you at all', // If we cannot deliver
+    'We do not sell the kit to consumers there', // EU p1
+    'If an order from one of those places has no matching VAT number', // EU p2
+    'If something has gone wrong, email us first', // chargeback p1 (sentence added)
+    'We reserve the right to decline refunds', // chargeback p2 ("of a product")
+  ],
+  privacy: [
+    'Last updated',
+    'Terra Pay X, Inc. is a United States corporation operating', // Who we are p1
+    'We never receive or store your card details.', // collect p2 ("corrected file" added)
+    'Our order record.', // "the kit" -> "the product"
+    'Sending you the kit.',
+    'Service logs.',
+    'We sometimes contact engineering leaders directly', // People we contact p1
+    'You can ask us for a copy of what we hold about you', // Your rights p1
+    'This site is not directed at children', // Children
+  ],
+  comingSoon: [
+    'Works in Google Sheets and Microsoft Excel. Not Apple Numbers.',
+    "When it launches, Halfpine won't be available to consumers in the EU or UK.",
+    'Halfpine will be sold by Terra Pay X, Inc.',
+  ],
+};
+
+/** Old wording that must be gone. */
+const REMOVED: Record<Key, string[]> = {
+  terms: [
+    'They are short because we sell one thing.',
+    'One product: the',
+    'You can buy the kit from most countries',
+    'The kit is also not available',
+    'not send the kit',
+    'The email comes from labs@terrapayx.com',
+    'What the kit is not',
+    'You may stop using the kit at any time',
+    'your country of residence',
+  ],
+  refunds: [
+    'If the kit is not what you needed',
+    'If the kit is not worth USD 299 to you',
+    'If we fail to deliver the kit',
+    'We do not sell the kit to consumers there',
+    'we do not send the kit',
+    'redistribution of the kit',
+  ],
+  privacy: ['Sending you the kit', 'When it sends the kit', 'under 16', 'directed at children'],
+  comingSoon: ['in the EU or UK', 'Halfpine will be sold by', 'Works in Google Sheets'],
+};
+
+const KEYS: Key[] = ['terms', 'refunds', 'privacy', 'comingSoon'];
+
+describe.each(KEYS)('%s page after Halfpine R3', (key) => {
+  const text = allText(pages[key]);
+  const now = blocks(pages[key]);
+
+  it.each(r3[key].map((s: string) => [s]))('shows the approved R3 text: %s', (s: string) => {
+    // "…" in R3 marks an elided, unchanged part: each side must be present.
+    for (const piece of fold(s).split('…').map((p) => p.trim()).filter(Boolean)) {
+      expect(text).toContain(piece);
+    }
+  });
+
+  it('keeps every other pre-R3 block word for word', () => {
+    const rewritten = REWRITTEN[key];
+    const missing = (pre[key] as string[]).filter(
+      (b) => !rewritten.some((r) => b.startsWith(r)) && !now.includes(b),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('every listed rewrite really is a pre-R3 block, and really changed', () => {
+    for (const r of REWRITTEN[key]) {
+      const old = (pre[key] as string[]).filter((b) => b.startsWith(r));
+      expect(old.length, r).toBeGreaterThan(0);
+      if (r !== 'Last updated') for (const b of old) expect(now, r).not.toContain(b);
+    }
+  });
+
+  it.each(REMOVED[key].map((s) => [s]))('no longer says: %s', (s: string) => {
+    expect(text).not.toContain(s);
+  });
+});
+
+describe('Terms metadata and archive', () => {
+  it('meta description is the R3 text', () => {
+    expect(termsMetadata.description).toBe(r3.termsMetaDescription);
+  });
+
+  it('/terms/2026-12-18/ shows exactly the pre-R3 Terms, block for block', () => {
+    expect(blocks(TermsArchive)).toEqual(pre.terms);
+  });
+});
+
+describe('publication date', () => {
+  it('is the placeholder until the merge day, then a real date', () => {
+    expect(R3_PUBLICATION_DATE).toMatch(
+      /^(PUBLICATION DATE|([1-9]|[12]\d|3[01]) (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d)$/,
+    );
+  });
+});
