@@ -11,12 +11,14 @@ import {
   textMuted,
   textPrimary,
 } from '../kit-shared';
+import { L2_NOTE } from './l2-note';
+import { SIX_TIERS, WORKED_EXAMPLE } from './tiers';
 
 // Free tier preview (plan KIT-1.0.4 R1 §B item 6): the L1–L6 table and one worked example,
 // VERBATIM from the Starter Kit 1.0.4 Governance Guide §3 ("The six tiers" and worked example 6).
-// The strings below are the Markdown source lines; renderInline() only turns **bold** and
-// `code` into markup. Any edit here must be re-checked against the kit source (verbatim check
-// in the PR evidence). No sign-up, no form. Not bound to the Product observation surface, so
+// The strings (in tiers.ts) are the Markdown source lines; renderInline() only turns **bold** and
+// `code` into markup. tiers.test.ts checks them against the 1.0.4 Guide text. The dated note under
+// the table is separate from the verbatim excerpt and never edits it. No sign-up, no form. Not bound to the Product observation surface, so
 // preview views are not counted as product views; the CTA keeps its commerce-cta marker.
 
 const TITLE = 'The six risk tiers: free preview of the AI Engineering System Starter Kit | Terra Pay X';
@@ -39,50 +41,6 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
 };
-
-/** Governance Guide §3 "The six tiers", 1.0.4: [tier, name, definition, examples] per row. */
-const SIX_TIERS: [string, string, string, string][] = [
-  [
-    '**L1**',
-    'Documentation & non-functional',
-    'Docs, comments, formatting, README/comment-only edits, and configuration with no behavioral effect. Nothing that changes how the software runs.',
-    'Fixing a typo in a README; reformatting a file; adding code comments; correcting a docstring; a config change that only affects documentation generation.',
-  ],
-  [
-    '**L2**',
-    'Low-risk code',
-    'Tests, internal tooling, local build and dev scripts, dev-only utilities, and non-production code. Code that runs in development or CI but never in front of a customer.',
-    'Adding a unit test; a local developer convenience script; a code-generation tool used only at build time.',
-  ],
-  [
-    '**L3**',
-    'Standard application code',
-    'Feature logic, UI, API handlers, standard business logic — most day-to-day product code. The default tier for normal feature work.',
-    "A new API endpoint with ordinary business logic; a UI component; a feature flag's behavior; refactoring a service's internal logic.",
-  ],
-  [
-    '**L4**',
-    'Data handling',
-    'Schema migrations, persistence layers, PII handling, data pipelines, the caching of sensitive data, and dependency manifests and lockfiles (a dependency change is a supply-chain change, and install scripts run in CI). Anything that touches how data is stored, moved, or retained, or what code is pulled in.',
-    "A database migration; a change to an ORM model; code that reads or writes personal data; an ETL pipeline; caching a user's profile; bumping a library version in a lockfile.",
-  ],
-  [
-    '**L5**',
-    'Revenue / financial-critical',
-    'Payments, billing, pricing, invoicing, settlement, money movement — anything that can mis-charge a customer.',
-    'The charge path; invoice generation; a pricing calculation; a refund flow; a settlement reconciliation job.',
-  ],
-  [
-    '**L6**',
-    'Security / compliance / identity',
-    'Authentication, authorization, cryptography, secrets management, regulated/compliance-bearing code, high-blast-radius infrastructure-as-code, and the controls that govern changes themselves: CI/CD workflow definitions and the local actions they run, CODEOWNERS, branch-protection or ruleset configuration, AI-agent instruction files, and agent configuration (settings, hooks and MCP server configuration that change what an agent may run or reach).',
-    'A login flow; a permission check; encryption or signing code; secrets handling; an IAM policy; Terraform that controls network boundaries; editing a CI/CD workflow file; changing CODEOWNERS; editing an `AGENTS.md`.',
-  ],
-];
-
-/** Governance Guide §3 "Worked examples", item 6, 1.0.4 (without its list number). */
-const WORKED_EXAMPLE =
-  '**Adding a new permission check to the document-sharing endpoint.** Path: `services/documents/` — ordinarily L3 by path. Content: introduces an authorization decision. The content signal raises the tier. → **L6.** Authorization logic is security-bearing regardless of where it lives; the content signal overrides the path-based default.';
 
 /** Turns **bold** and `code` spans into markup; everything else is rendered as plain text. */
 function renderInline(src: string): React.ReactNode[] {
@@ -176,6 +134,15 @@ export default function StarterKitPreviewPage() {
             </tbody>
           </table>
         </div>
+        {/* Outside the verbatim excerpt: a dated clarification, visibly not part of the table. */}
+        <aside
+          aria-label="Note on the L2 row"
+          className="max-w-6xl mx-auto mt-4 rounded-lg px-4 py-3 text-sm leading-relaxed"
+          style={{ border: `1px dashed ${border}`, color: textMuted }}
+          data-testid="l2-note"
+        >
+          {renderInline(L2_NOTE)}
+        </aside>
       </section>
 
       <section className="py-16 px-6" style={{ background: surface, borderTop: `1px solid ${border}` }}>
