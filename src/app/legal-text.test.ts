@@ -160,9 +160,11 @@ describe('Privacy "Who we are" after R3 approval addendum 1', () => {
 });
 
 describe('publication date', () => {
-  it('is the placeholder until the merge day, then a real date', () => {
+  // Switched on with the merge-day commit: the placeholder no longer passes.
+  it('is a real date, the publication (merge) day', () => {
     expect(R3_PUBLICATION_DATE).toMatch(
-      /^(PUBLICATION DATE|([1-9]|[12]\d|3[01]) (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d)$/,
+      /^([1-9]|[12]\d|3[01]) (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/,
     );
+    expect(allText(TermsPage)).toContain(`Last updated ${R3_PUBLICATION_DATE}`);
   });
 });
