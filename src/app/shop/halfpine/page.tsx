@@ -10,8 +10,9 @@ import { HALFPINE_PAYMENT_URL, HALFPINE_PRICE_USD, HALFPINE_VERSION } from './ha
 // has made the product and the payment link active (§3.5). Until then the link answers with a
 // redirect, not a checkout.
 //
-// The lines marked LEGAL-PENDING follow Niko's legal decisions (HALFPINE-LEGAL-DECISIONS-2026-12-20)
-// and draft R1 §6, but their final wording is not approved yet; replace them with the approved text.
+// The lines marked LEGAL-PENDING meet R3 §6 (HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20, approved
+// 2026-12-20) using the approved Terms and email phrasing; the page text itself still needs Niko's
+// approval before publication.
 //
 // Guardrails (legal read + M-1): no "save", "free", debt, credit or "get out of" claims; no outcome
 // claims; no reviews or testimonials; no reference price; no ®. Still deliberately absent: email
@@ -112,7 +113,7 @@ export default function HalfpinePage() {
           </div>
           {/* LEGAL-PENDING: final wording for each line below comes from the approved legal text. */}
           <ul className="mt-6 space-y-2 border-t pt-4 text-sm leading-relaxed" style={{ borderColor: RULE, color: MUTED }}>
-            <li>Works in Google Sheets and Microsoft Excel. Not Apple Numbers.</li>
+            <li>Made for Google Sheets and Microsoft Excel. Not Apple Numbers.</li>
             <li>
               Refund within 30 days of purchase, no reason needed. See the{' '}
               <Link href="/refunds/" className={linkClass} style={{ color: PINE }}>
@@ -121,16 +122,22 @@ export default function HalfpinePage() {
               .
             </li>
             <li>
-              For you and your household, including your own freelance income. Not for use with
-              paying clients, and not for resale. See the{' '}
+              For you and the people in your household, including your own freelance or
+              self-employment income. Not for use with paying clients, and not for resale. See the{' '}
               <Link href="/terms/" className={linkClass} style={{ color: PINE }}>
                 Terms
               </Link>
               .
             </li>
-            <li>Not available to consumers in the EU, the UK, Monaco or the Isle of Man.</li>
-            <li>You must be 18 or older to buy.</li>
-            <li>A tool for your own records, not financial advice.</li>
+            <li>
+              Not available to consumers in the European Union, the United Kingdom, Monaco or the Isle
+              of Man.
+            </li>
+            <li>You must be at least 18 to buy.</li>
+            <li>
+              A spreadsheet for recording and totalling your own figures. It does not give financial,
+              tax or legal advice.
+            </li>
           </ul>
         </section>
 

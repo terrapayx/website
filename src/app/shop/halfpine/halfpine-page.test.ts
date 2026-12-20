@@ -10,10 +10,11 @@ const visible = page.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '
 
 describe('Halfpine product page', () => {
   it.each([
-    'Works in Google Sheets and Microsoft Excel. Not Apple Numbers.',
-    'Not available to consumers in the EU, the UK, Monaco or the Isle of Man.',
-    'You must be 18 or older to buy.',
-    'not financial advice',
+    'Made for Google Sheets and Microsoft Excel. Not Apple Numbers.',
+    'Monaco or the Isle',
+    'Not available to consumers in the European Union, the United Kingdom,',
+    'You must be at least 18 to buy.',
+    'It does not give financial,',
     'Sold by Terra Pay X, Inc. Halfpine is a brand of Terra Pay X, Inc.',
     'href="/refunds/"',
     'href="/terms/"',
