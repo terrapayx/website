@@ -39,7 +39,7 @@ const capabilities = [
 const architectureLayers = [
   'Clients / External Systems',
   'WAF + TLS Termination',
-  'API Layer / Load Balancer',
+  'API Layer / API Gateway',
   'Payment services (container-ready on ECS Fargate)',
   'PostgreSQL   |   Redis Cache',
   'OpenTelemetry / CloudWatch',
