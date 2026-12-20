@@ -47,8 +47,8 @@ export default function PrivacyPage(): React.JSX.Element {
           Terra Pay X, Inc. is a United States corporation operating{' '}
           <strong style={{ color: '#E2EBF8' }}>terrapayx.com</strong>. This includes the Halfpine
           pages at terrapayx.com/shop/halfpine/. Halfpine is a brand of Terra Pay X, Inc., and we
-          are the controller of the personal data described here for both. We are the controller of
-          the personal data described here. Contact us about anything on this page at{' '}
+          are the controller of the personal data described here for both. Contact us about anything
+          on this page at{' '}
           <a href="mailto:labs@terrapayx.com" style={{ color: '#38BDF8' }}>
             labs@terrapayx.com
           </a>

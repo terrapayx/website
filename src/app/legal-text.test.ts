@@ -53,7 +53,9 @@ const REWRITTEN: Record<Key, string[]> = {
   ],
   privacy: [
     'Last updated',
-    'Terra Pay X, Inc. is a United States corporation operating', // Who we are p1
+    // Who we are p1: R3 §4 insert, plus the deletion of the old controller sentence approved in
+    // HALFPINE-LEGAL-WORDING-R3-APPROVAL-ADDENDUM-1-2026-12-20.md (Niko, auto mode off).
+    'Terra Pay X, Inc. is a United States corporation operating',
     'We never receive or store your card details.', // collect p2 ("corrected file" added)
     'Our order record.', // "the kit" -> "the product"
     'Sending you the kit.',
@@ -135,6 +137,25 @@ describe('Terms metadata and archive', () => {
 
   it('/terms/2026-12-18/ shows exactly the pre-R3 Terms, block for block', () => {
     expect(blocks(TermsArchive)).toEqual(pre.terms);
+  });
+});
+
+describe('Privacy "Who we are" after R3 approval addendum 1', () => {
+  const now = blocks(PrivacyPage);
+
+  it('paragraph 1 reads exactly as approved', () => {
+    expect(now).toContain(
+      'Terra Pay X, Inc. is a United States corporation operating terrapayx.com. This includes the Halfpine pages at terrapayx.com/shop/halfpine/. Halfpine is a brand of Terra Pay X, Inc., and we are the controller of the personal data described here for both. Contact us about anything on this page at labs@terrapayx.com. For Halfpine orders you can also write to orders@terrapayx.com.',
+    );
+  });
+
+  it('the deleted sentence is absent as a standalone sentence', () => {
+    expect(allText(PrivacyPage)).not.toMatch(/(^|\. )We are the controller of the personal data described here\./);
+  });
+
+  it('the R3 controller sentence appears exactly once', () => {
+    const s = 'and we are the controller of the personal data described here for both.';
+    expect(allText(PrivacyPage).split(s)).toHaveLength(2);
   });
 });
 
