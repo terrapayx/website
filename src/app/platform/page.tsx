@@ -40,7 +40,7 @@ const architectureLayers = [
   'Clients / External Systems',
   'WAF + TLS Termination',
   'API Layer / Load Balancer',
-  'Payment Services (ECS Fargate)',
+  'Payment services (container-ready on ECS Fargate)',
   'PostgreSQL   |   Redis Cache',
   'OpenTelemetry / CloudWatch',
   'AI Governance Control Plane',
@@ -65,7 +65,7 @@ const readinessItems = [
   { label: 'SLO-Ready Alarms', desc: 'Latency, error rate, and availability alerting' },
   { label: 'DLQ Recovery', desc: 'Dead letter queue monitoring with automated alerting' },
   { label: 'Webhook Reconciliation', desc: 'Idempotent processing with provider event replay' },
-  { label: 'Immutable Deployments', desc: 'Zero-drift container deployments via ECS Fargate' },
+  { label: 'Immutable Deployments', desc: 'Digest-pinned container images, verified before release' },
   { label: 'Audit Workflows', desc: 'Immutable audit trail for all financial state changes' },
 ];
 
