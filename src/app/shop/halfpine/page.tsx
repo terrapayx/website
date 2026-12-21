@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { Manrope } from 'next/font/google';
 import Link from 'next/link';
 
 import { HALFPINE_PAYMENT_URL, HALFPINE_PRICE_USD, HALFPINE_VERSION } from './halfpine-config';
+import { HALFPINE_DEMO, HALFPINE_SCREENSHOTS, HalfpineMedia } from './halfpine-media';
 
 // Halfpine product page (plan HALFPINE-PRODUCT-BUILD-PLAN-2026-12-18 §3, Marcus PASS + ADDENDUM-1).
 // It replaces the coming-soon page at the same URL, so existing pin links keep working.
@@ -10,9 +12,11 @@ import { HALFPINE_PAYMENT_URL, HALFPINE_PRICE_USD, HALFPINE_VERSION } from './ha
 // has made the product and the payment link active (§3.5). Until then the link answers with a
 // redirect, not a checkout.
 //
-// The lines marked LEGAL-PENDING meet R3 §6 (HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20, approved
-// 2026-12-20) using the approved Terms and email phrasing; the page text itself still needs Niko's
-// approval before publication.
+// Legal lines (the list under the price, and the seller line): every sentence is approved R3 text,
+// word for word (HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20, sha256 69748a7f…dc282, approved by Niko
+// 2026-12-20): §6's two quoted lines and sentences from the R3 Terms (§2) and Refund Policy (§3).
+// halfpine-page.test.ts pins each one to its R3 source. Do not edit them here: a wording change
+// needs Niko's approval with auto mode off.
 //
 // Guardrails (legal read + M-1): no "save", "free", debt, credit or "get out of" claims; no outcome
 // claims; no reviews or testimonials; no reference price; no ®. Still deliberately absent: email
@@ -30,14 +34,20 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
 };
 
-// Halfpine's own palette (calm, paper and pine), separate from the Terra Pay X navy.
-// Contrast on PAPER: INK 13.8:1, MUTED 7.4:1, PINE 7.0:1; PAPER on PINE (the button) 7.0:1.
-const PAPER = '#F6F1E7';
-const CARD = '#FFFDF8';
-const INK = '#1C2620';
-const MUTED = '#465049';
-const PINE = '#2E5A44';
-const RULE = '#DDD3C1';
+// Halfpine's own palette, the 12-20 brand (Paper, White, Ink, Muted, Pine, Mist), as on the
+// coming-soon page since #40 (design review W1). Separate from the Terra Pay X navy.
+// Contrast on PAPER: PINE 8.93:1, INK 14.64:1, MUTED 5.47:1; on CARD (white) MUTED 5.96:1;
+// PAPER on PINE (the buy button) 8.93:1 (WCAG AA body text: 4.5:1).
+const PAPER = '#F7F5F0';
+const CARD = '#FFFFFF';
+const INK = '#1E2320';
+const MUTED = '#5C665F';
+const PINE = '#2E4A3B';
+const RULE = '#E3EAE1';
+
+// The Halfpine wordmark: lowercase, "half" at 800 and "pine" at 400. Manrope is loaded here only and
+// self-hosted by next/font; the body stays Inter from the root layout.
+const wordmark = Manrope({ subsets: ['latin'], weight: ['400', '800'], display: 'swap' });
 
 const PRICE = `$${HALFPINE_PRICE_USD}`;
 
@@ -86,7 +96,14 @@ export default function HalfpinePage() {
       data-observe-product="halfpine"
     >
       <div className="mx-auto max-w-xl px-5 pb-16 pt-14 sm:pt-20">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Halfpine</h1>
+        <h1
+          aria-label="Halfpine"
+          className={`${wordmark.className} text-5xl lowercase tracking-[-0.02em] sm:text-6xl`}
+          style={{ color: PINE }}
+        >
+          <span style={{ fontWeight: 800 }}>half</span>
+          <span style={{ fontWeight: 400 }}>pine</span>
+        </h1>
         <p className="mt-4 text-xl leading-snug sm:text-2xl">
           A budget workbook for irregular income.
         </p>
@@ -111,32 +128,37 @@ export default function HalfpinePage() {
           <div className="mt-5">
             <BuyButton />
           </div>
-          {/* LEGAL-PENDING: final wording for each line below comes from the approved legal text. */}
+          {/* Approved R3 text, word for word: see the header note and halfpine-page.test.ts. */}
           <ul className="mt-6 space-y-2 border-t pt-4 text-sm leading-relaxed" style={{ borderColor: RULE, color: MUTED }}>
+            <li>Sold by Terra Pay X, Inc. Halfpine is a brand of Terra Pay X, Inc.</li>
             <li>Made for Google Sheets and Microsoft Excel. Not Apple Numbers.</li>
             <li>
-              Refund within 30 days of purchase, no reason needed. See the{' '}
+              Thirty days, no questions asked, for anyone acting in good faith. Refunds are governed by
+              the{' '}
               <Link href="/refunds/" className={linkClass} style={{ color: PINE }}>
                 Refund Policy
               </Link>
               .
             </li>
             <li>
-              For you and the people in your household, including your own freelance or
-              self-employment income. Not for use with paying clients, and not for resale. See the{' '}
+              You get a non-exclusive, non-transferable licence for you and the people in your
+              household to use the workbook for your own budgeting, including tracking your own
+              freelance or self-employment income, for as long as you like. You may not use it to
+              provide a service to paying clients. See our{' '}
               <Link href="/terms/" className={linkClass} style={{ color: PINE }}>
                 Terms
               </Link>
               .
             </li>
             <li>
-              Not available to consumers in the European Union, the United Kingdom, Monaco or the Isle
-              of Man.
+              Our products are also not available to consumers in the European Union, the United
+              Kingdom, Monaco or the Isle of Man.
             </li>
             <li>You must be at least 18 to buy.</li>
             <li>
-              A spreadsheet for recording and totalling your own figures. It does not give financial,
-              tax or legal advice.
+              The Halfpine workbook is not advice. It is a tool for recording and totalling the figures
+              you enter. It is not financial, tax, accounting, investment or legal advice, and we are
+              not your financial adviser.
             </li>
           </ul>
         </section>
@@ -161,6 +183,13 @@ export default function HalfpinePage() {
           </p>
         </section>
 
+        <HalfpineMedia
+          screenshots={HALFPINE_SCREENSHOTS}
+          demo={HALFPINE_DEMO}
+          ruleColor={RULE}
+          mutedColor={MUTED}
+        />
+
         <section
           aria-labelledby="how"
           className="mt-12 rounded-2xl border p-6"
@@ -181,23 +210,6 @@ export default function HalfpinePage() {
             <BuyButton />
           </div>
         </section>
-
-        {/* LEGAL-PENDING: the seller line's final wording. */}
-        <p className="mt-10 text-base leading-relaxed" style={{ color: MUTED }}>
-          Sold by Terra Pay X, Inc. Halfpine is a brand of Terra Pay X, Inc. See our{' '}
-          <Link href="/terms/" className={linkClass} style={{ color: PINE }}>
-            Terms
-          </Link>
-          ,{' '}
-          <Link href="/refunds/" className={linkClass} style={{ color: PINE }}>
-            Refund Policy
-          </Link>{' '}
-          and{' '}
-          <Link href="/privacy/" className={linkClass} style={{ color: PINE }}>
-            Privacy Policy
-          </Link>
-          .
-        </p>
       </div>
     </main>
   );
