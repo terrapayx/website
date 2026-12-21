@@ -18,7 +18,8 @@ const config: Config = {
         secondary: '#2DD4BF',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        // Inter, self-hosted by next/font in layout.tsx (--font-inter); no third-party font host.
+        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
     },
   },
