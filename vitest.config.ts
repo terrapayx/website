@@ -9,6 +9,8 @@ import { defineConfig } from 'vitest/config';
 // jsdom, the module it covers has probably grown a browser dependency it should
 // not have.
 export default defineConfig({
+  // Policy-page render tests (src/app/*/legal-text.test.ts) need JSX; Next keeps its own transform.
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
