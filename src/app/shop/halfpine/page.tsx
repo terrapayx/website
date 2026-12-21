@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Manrope } from 'next/font/google';
 import Link from 'next/link';
 
 // Halfpine coming-soon page (M-1, plan HALFPINE-COMING-SOON-PLAN-2026-12-17, Marcus PASS).
@@ -25,16 +26,23 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
 };
 
-// Halfpine's own palette (calm, paper and pine), separate from the Terra Pay X navy.
-// Contrast on PAPER: INK 13.8:1, MUTED 7.4:1, PINE 7.0:1; on CARD higher (WCAG AA body text: 4.5:1).
+// Halfpine's own palette, the 12-20 brand (Paper, White, Ink, Muted, Pine, Mist), separate from the
+// Terra Pay X navy (design review W1, 2026-12-21).
+// Contrast on PAPER: PINE 8.93:1, INK 14.64:1, MUTED 5.47:1; on CARD (white) MUTED 5.96:1
+// (WCAG AA body text: 4.5:1).
 // The two legal links get vertical padding (py-3.5, cancelled by -my-3.5) so each tap target is
 // about 47 px tall on a phone without changing the line's layout.
-const PAPER = '#F6F1E7';
-const CARD = '#FFFDF8';
-const INK = '#1C2620';
-const MUTED = '#465049';
-const PINE = '#2E5A44';
-const RULE = '#DDD3C1';
+const PAPER = '#F7F5F0';
+const CARD = '#FFFFFF';
+const INK = '#1E2320';
+const MUTED = '#5C665F';
+const PINE = '#2E4A3B';
+const RULE = '#E3EAE1';
+
+// The Halfpine wordmark: lowercase, "half" at 800 and "pine" at 400. Manrope is loaded here only
+// (next/font self-hosts it at build time: no request to a third-party font host); the body stays
+// Inter from the root layout.
+const wordmark = Manrope({ subsets: ['latin'], weight: ['400', '800'], display: 'swap' });
 
 const willDo = [
   'Log income when it arrives and spending as it happens.',
@@ -49,7 +57,14 @@ export default function HalfpinePage() {
         <p className="text-sm font-semibold uppercase tracking-[0.14em]" style={{ color: PINE }}>
           Coming soon
         </p>
-        <h1 className="mt-3 text-5xl font-bold tracking-tight sm:text-6xl">Halfpine</h1>
+        <h1
+          aria-label="Halfpine"
+          className={`${wordmark.className} mt-3 text-5xl lowercase tracking-[-0.02em] sm:text-6xl`}
+          style={{ color: PINE }}
+        >
+          <span style={{ fontWeight: 800 }}>half</span>
+          <span style={{ fontWeight: 400 }}>pine</span>
+        </h1>
         <p className="mt-4 text-xl leading-snug sm:text-2xl">
           A budget workbook for irregular income.
         </p>
