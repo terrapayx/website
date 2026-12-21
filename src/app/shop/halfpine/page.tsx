@@ -61,13 +61,16 @@ const tabs: Array<{ name: string; does: string }> = [
   { name: 'Year', does: 'Pick a year: income received by month, as a table and a chart.' },
 ];
 
-const linkClass = '-my-3.5 inline-block py-3.5 underline underline-offset-4';
+// Focus: an explicit 2px Pine ring (8.93:1 on Paper, 9.73:1 on White), not the browser default.
+const focusRing =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E4A3B]';
+const linkClass = `-my-3.5 inline-block py-3.5 underline underline-offset-4 ${focusRing}`;
 
 function BuyButton() {
   return (
     <a
       href={HALFPINE_PAYMENT_URL}
-      className="inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-base font-semibold"
+      className={`inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-base font-semibold ${focusRing}`}
       style={{ backgroundColor: PINE, color: PAPER }}
       data-observe-surface="commerce-cta"
       data-observe-product="halfpine"
@@ -95,7 +98,7 @@ export default function HalfpinePage() {
       data-observe-surface="product"
       data-observe-product="halfpine"
     >
-      <div className="mx-auto max-w-xl px-5 pb-16 pt-14 sm:pt-20">
+      <div className="mx-auto max-w-xl px-5 pb-20 pt-14 sm:pt-20">
         <h1
           aria-label="Halfpine"
           className={`${wordmark.className} text-5xl lowercase tracking-[-0.02em] sm:text-6xl`}
@@ -104,7 +107,7 @@ export default function HalfpinePage() {
           <span style={{ fontWeight: 800 }}>half</span>
           <span style={{ fontWeight: 400 }}>pine</span>
         </h1>
-        <p className="mt-4 text-xl leading-snug sm:text-2xl">
+        <p className="mt-4 text-balance text-xl leading-snug sm:text-2xl">
           A budget workbook for irregular income.
         </p>
         <p className="mt-4 text-base leading-relaxed" style={{ color: MUTED }}>
@@ -120,7 +123,7 @@ export default function HalfpinePage() {
           <h2 id="buy" className="sr-only">
             Buy Halfpine
           </h2>
-          <p className="text-4xl font-bold tracking-tight">{PRICE}</p>
+          <p className={`${wordmark.className} text-5xl font-extrabold tracking-[-0.02em]`}>{PRICE}</p>
           <p className="mt-2 text-base leading-relaxed">
             One-time purchase. Version {HALFPINE_VERSION}, delivered by email: the Excel file
             attached, plus a link to make your own Google Sheets copy.
@@ -129,7 +132,10 @@ export default function HalfpinePage() {
             <BuyButton />
           </div>
           {/* Approved R3 text, word for word: see the header note and halfpine-page.test.ts. */}
-          <ul className="mt-6 space-y-2 border-t pt-4 text-sm leading-relaxed" style={{ borderColor: RULE, color: MUTED }}>
+          <ul
+            className="-mx-6 -mb-6 mt-6 space-y-3 rounded-b-2xl px-6 pb-6 pt-5 text-sm leading-relaxed"
+            style={{ backgroundColor: PAPER, color: MUTED }}
+          >
             <li>Sold by Terra Pay X, Inc. Halfpine is a brand of Terra Pay X, Inc.</li>
             <li>Made for Google Sheets and Microsoft Excel. Not Apple Numbers.</li>
             <li>
@@ -183,13 +189,6 @@ export default function HalfpinePage() {
           </p>
         </section>
 
-        <HalfpineMedia
-          screenshots={HALFPINE_SCREENSHOTS}
-          demo={HALFPINE_DEMO}
-          ruleColor={RULE}
-          mutedColor={MUTED}
-        />
-
         <section
           aria-labelledby="how"
           className="mt-12 rounded-2xl border p-6"
@@ -210,6 +209,14 @@ export default function HalfpinePage() {
             <BuyButton />
           </div>
         </section>
+
+        <HalfpineMedia
+          screenshots={HALFPINE_SCREENSHOTS}
+          demo={HALFPINE_DEMO}
+          ruleColor={RULE}
+          mutedColor={MUTED}
+          after={<BuyButton />}
+        />
       </div>
     </main>
   );

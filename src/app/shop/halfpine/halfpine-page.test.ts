@@ -80,7 +80,7 @@ describe('Halfpine product page: legal lines are approved R3 text, word for word
   );
 
   it('the list under the price is exactly these lines, in this order, and nothing else', () => {
-    const list = html.match(/<ul class="mt-6 space-y-2 border-t[\s\S]*?<\/ul>/)?.[0] ?? '';
+    const list = html.match(/<ul class="-mx-6 -mb-6 mt-6 space-y-3[\s\S]*?<\/ul>/)?.[0] ?? '';
     const lines = list
       .split('</li>')
       .map((li) => fold(li.replace(/<[^>]+>/g, '')))
@@ -101,9 +101,11 @@ describe('Halfpine product page: legal lines are approved R3 text, word for word
 describe('Halfpine product page: guardrails', () => {
   it('marks the page and every buy button for observation', () => {
     expect(visible).toContain('data-observe-surface="product"');
-    // One BuyButton component, used twice; main + BuyButton carry the product id.
+    // One BuyButton component, used three times (price card, How you get it, after the media);
+    // main + BuyButton carry the product id.
     expect(visible.match(/data-observe-surface="commerce-cta"/g)).toHaveLength(1);
-    expect(visible.match(/<BuyButton \/>/g)).toHaveLength(2);
+    expect(visible.match(/<BuyButton \/>/g)).toHaveLength(3);
+    expect(html.match(/data-observe-surface="commerce-cta"/g)).toHaveLength(3);
     expect(visible.match(/data-observe-product="halfpine"/g)).toHaveLength(2);
   });
 
@@ -156,14 +158,62 @@ describe('Halfpine product page: the 12-20 brand (as #40)', () => {
   });
 });
 
-describe('Halfpine product page: media slots (plan §3.2)', () => {
+describe('Halfpine product page: media (plan §3.2)', () => {
   const props = { ruleColor: '#E3EAE1', mutedColor: '#5C665F' };
 
-  it('the slots are empty until Niko provides the files, and the page then shows no media section', () => {
-    expect(HALFPINE_SCREENSHOTS).toEqual([]);
+  it('four screenshots of the released workbook, each with real alt text and an "Example data." caption', () => {
+    // UX test 2026-12-21: Spending and Setup dropped (unreadable at phone width); Month, Income,
+    // Bills and the Year chart stay, each opening full size on tap.
+    expect(HALFPINE_SCREENSHOTS.map((s) => s.src)).toEqual([
+      '/shop/halfpine/05-month.webp',
+      '/shop/halfpine/02-income.webp',
+      '/shop/halfpine/04-bills.webp',
+      '/shop/halfpine/06-year-chart.webp',
+    ]);
+    for (const s of HALFPINE_SCREENSHOTS) {
+      expect(s.alt.trim().length, s.src).toBeGreaterThan(40);
+      expect(s.alt, s.src).toContain('example data');
+      expect(s.caption, s.src).toMatch(/Example data\.$/);
+      expect(s.src, s.src).toMatch(/^\/shop\/halfpine\/0[1-6]-[a-z-]+\.webp$/);
+    }
+    // ae: the full Year tab is not used (clipped label, averages over empty months); the chart is.
+    expect(HALFPINE_SCREENSHOTS.map((s) => s.src)).toContain('/shop/halfpine/06-year-chart.webp');
+    expect(HALFPINE_SCREENSHOTS.some((s) => /year\.webp$/.test(s.src))).toBe(false);
+  });
+
+  it('every screenshot file exists in public/ with the declared size (lossless WebP, no layout shift)', () => {
+    for (const s of HALFPINE_SCREENSHOTS) {
+      const buf = readFileSync(join(__dirname, '..', '..', '..', '..', 'public', s.src));
+      expect(buf.toString('ascii', 0, 4) + buf.toString('ascii', 8, 16), s.src).toBe('RIFFWEBPVP8L');
+      // VP8L header: 14-bit width-1 and height-1 after the 0x2f signature byte.
+      const bits = buf.readUInt32LE(21);
+      expect([(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1], s.src).toEqual([s.width, s.height]);
+    }
+  });
+
+  it('the page renders them lazily, sized, with alt text; the demo slot stays empty until ae supplies it', () => {
     expect(HALFPINE_DEMO).toBeNull();
-    expect(html).not.toContain('See it working');
-    expect(html).not.toMatch(/<img|<video/);
+    expect(html).not.toMatch(/<video/);
+    expect(html).toContain('See it working');
+    const imgs = html.match(/<img [^>]*>/g) ?? [];
+    expect(imgs).toHaveLength(4);
+    for (const s of HALFPINE_SCREENSHOTS) {
+      // Each image is wrapped in a link that opens the full-size file.
+      expect(html).toMatch(new RegExp(`<a href="${s.src}"[^>]*aria-label="Open the full-size image: [^"]+"[^>]*><img `));
+    }
+    // The media comes after "How you get it" and its buy button, so it never pushes the buy section
+    // down; the section then ends on a buy button (finish review 2026-12-21).
+    const how = html.indexOf('How you get it');
+    const media = html.indexOf('See it working');
+    expect(media).toBeGreaterThan(how);
+    expect(html.indexOf('Buy Halfpine for', how)).toBeLessThan(media);
+    expect(html.lastIndexOf('Buy Halfpine for')).toBeGreaterThan(html.lastIndexOf('<img '));
+    for (const img of imgs) {
+      expect(img).toMatch(/alt="[^"]{40,}"/);
+      expect(img).toMatch(/width="\d+"/);
+      expect(img).toMatch(/height="\d+"/);
+      expect(img).toContain('loading="lazy"');
+    }
   });
 
   it('when filled, renders sized images with alt text and a described, silent demo', () => {
@@ -186,6 +236,7 @@ describe('Halfpine product page: media slots (plan §3.2)', () => {
     expect(out).toMatch(/<img [^>]*alt="The Month tab"/);
     expect(out).toMatch(/<img [^>]*width="1200"[^>]*height="800"/);
     expect(out).toMatch(/<video [^>]*controls/);
+    expect(out).toMatch(/<video [^>]*aria-label="Halfpine demo video"/);
     expect(out).toMatch(/<video [^>]*aria-describedby="demo-description"/);
     expect(out).toContain('id="demo-description"');
     expect(out).not.toMatch(/autoplay/i);
