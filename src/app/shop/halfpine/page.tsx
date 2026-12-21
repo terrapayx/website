@@ -15,8 +15,10 @@ import { HALFPINE_DEMO, HALFPINE_SCREENSHOTS, HalfpineMedia } from './halfpine-m
 // Legal lines (the list under the price, and the seller line): every sentence is approved R3 text,
 // word for word (HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20, sha256 69748a7f…dc282, approved by Niko
 // 2026-12-20): §6's two quoted lines and sentences from the R3 Terms (§2) and Refund Policy (§3).
-// halfpine-page.test.ts pins each one to its R3 source. Do not edit them here: a wording change
-// needs Niko's approval with auto mode off.
+// halfpine-page.test.ts pins each one to its R3 source. One approved deviation: the EU line drops
+// R3's "also" (option A; Niko, auto mode off, 2026-12-21 08:21:24Z,
+// evidence/halfpine-product-page-37-2026-12-21/NIKO-WORDING-APPROVAL-2026-12-21.md). Do not edit them
+// here: any wording change needs Niko's approval with auto mode off.
 //
 // Guardrails (legal read + M-1): no "save", "free", debt, credit or "get out of" claims; no outcome
 // claims; no reviews or testimonials; no reference price; no ®. Still deliberately absent: email
@@ -157,8 +159,8 @@ export default function HalfpinePage() {
               .
             </li>
             <li>
-              Our products are also not available to consumers in the European Union, the United
-              Kingdom, Monaco or the Isle of Man.
+              Our products are not available to consumers in the European Union, the United Kingdom,
+              Monaco or the Isle of Man.
             </li>
             <li>You must be at least 18 to buy.</li>
             <li>

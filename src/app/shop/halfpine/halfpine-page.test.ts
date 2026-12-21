@@ -36,7 +36,12 @@ const R3_ALL = [...R3_SECTION_6, ...(['terms', 'refunds', 'privacy'] as const).f
  * The legal list under the price: each line is approved R3 sentences, word for word, with their
  * source. A line is ONLY these sentences: no word of its own.
  */
-const LEGAL_LINES: Array<{ r3: string; sentences: string[] }> = [
+const LEGAL_LINES: Array<{
+  r3: string;
+  sentences: string[];
+  /** A Niko-approved change from the exact R3 sentence (auto mode off), with its R3 original. */
+  approvedDeviation?: { record: string; r3Original: string };
+}> = [
   { r3: '§6', sentences: ['Sold by Terra Pay X, Inc. Halfpine is a brand of Terra Pay X, Inc.'] },
   { r3: '§6 (N4)', sentences: ['Made for Google Sheets and Microsoft Excel. Not Apple Numbers.'] },
   {
@@ -55,10 +60,17 @@ const LEGAL_LINES: Array<{ r3: string; sentences: string[] }> = [
     ],
   },
   {
-    r3: '§2 Who can buy, p1',
+    r3: '§2 Who can buy, p1 (approved deviation, option A)',
     sentences: [
-      'Our products are also not available to consumers in the European Union, the United Kingdom, Monaco or the Isle of Man.',
+      'Our products are not available to consumers in the European Union, the United Kingdom, Monaco or the Isle of Man.',
     ],
+    approvedDeviation: {
+      // Niko, session ae, auto mode off, 2026-12-21T08:21:24Z: "approve #37 lines 1–7 with line 5
+      // option A". R3 §2 with "also" removed; nothing else changes.
+      record: 'evidence/halfpine-product-page-37-2026-12-21/NIKO-WORDING-APPROVAL-2026-12-21.md',
+      r3Original:
+        'Our products are also not available to consumers in the European Union, the United Kingdom, Monaco or the Isle of Man.',
+    },
   },
   { r3: '§2 Who can buy, last', sentences: ['You must be at least 18 to buy.'] },
   {
@@ -72,12 +84,24 @@ const LEGAL_LINES: Array<{ r3: string; sentences: string[] }> = [
 ];
 
 describe('Halfpine product page: legal lines are approved R3 text, word for word', () => {
-  it.each(LEGAL_LINES.flatMap((l) => l.sentences.map((s) => [l.r3, s])))(
-    'R3 %s contains: %s',
-    (_source, sentence) => {
-      expect(R3_ALL).toContain(fold(sentence));
-    },
-  );
+  it.each(
+    LEGAL_LINES.filter((l) => !l.approvedDeviation).flatMap((l) => l.sentences.map((s) => [l.r3, s])),
+  )('R3 %s contains: %s', (_source, sentence) => {
+    expect(R3_ALL).toContain(fold(sentence));
+  });
+
+  it('exactly one approved deviation: the EU line is R3 §2 with only "also" removed (option A)', () => {
+    const deviations = LEGAL_LINES.filter((l) => l.approvedDeviation);
+    expect(deviations).toHaveLength(1);
+    const [line] = deviations;
+    const { r3Original, record } = line.approvedDeviation!;
+    expect(record).toBe(
+      'evidence/halfpine-product-page-37-2026-12-21/NIKO-WORDING-APPROVAL-2026-12-21.md',
+    );
+    expect(R3_ALL).toContain(fold(r3Original));
+    expect(line.sentences).toEqual([r3Original.replace(' also not ', ' not ')]);
+    expect(line.sentences[0]).not.toContain('also');
+  });
 
   it('the list under the price is exactly these lines, in this order, and nothing else', () => {
     const list = html.match(/<ul class="-mx-6 -mb-6 mt-6 space-y-3[\s\S]*?<\/ul>/)?.[0] ?? '';

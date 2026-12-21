@@ -10,7 +10,8 @@
 // Screenshots (ae, 2026-12-21, evidence/halfpine-pinterest-2026-12-21/product-screenshots/): the
 // read-only Sheets preview of the released 1.0.0 master, no cursor, selection or headers. Converted
 // to lossless WebP (cwebp -lossless -z 9). Every figure is the workbook's fictional example data,
-// so each caption says so. The full Year tab is not used (a clipped label, and averages over the
+// so each caption says so. 05-month.webp is ae's re-capture 05-month-v2.png (sha12 f70a9625492a,
+// README-ADDENDUM-1): same figures, "Planned minus spent" no longer clipped. The full Year tab is not used (a clipped label, and averages over the
 // empty months); the chart is. Spending and Setup are not shown either (UX test 2026-12-21: at phone
 // width they scale to about 0.22x and are unreadable, and Income already shows the logging). Each
 // image opens full size on tap.
@@ -45,7 +46,7 @@ export const HALFPINE_SCREENSHOTS: readonly HalfpineScreenshot[] = [
   {
     src: '/shop/halfpine/05-month.webp',
     width: 1316,
-    height: 924,
+    height: 907,
     alt: 'The Month tab for December 2026, with example data: received 3,250.00, planned 2,450.00, left to plan 800.00 and spent 1,607.55; bills due 1,502.99, paid 1,318.00, two not yet paid; then planned, spent and planned minus spent for each category.',
     caption: 'Month tab. Example data.',
   },
