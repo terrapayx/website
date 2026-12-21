@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { R3_PUBLICATION_DATE } from './legal-dates';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { allText, blocks, fold } from './legal-text';
 import pre from './pre-r3-text.fixture.json';
 import r3 from './r3-approved-text.fixture.json';
@@ -8,6 +10,12 @@ import RefundsPage from './refunds/page';
 import ComingSoonPage from './shop/halfpine/page';
 import TermsArchive from './terms/2026-12-18/page';
 import TermsPage, { metadata as termsMetadata } from './terms/page';
+
+// next/font/google is a build-time transform (Next's SWC plugin); under vitest the loader is a
+// plain module with no font functions. The coming-soon page's Manrope wordmark only needs a class.
+vi.mock('next/font/google', () => ({
+  Manrope: () => ({ className: 'font-manrope-test', style: { fontFamily: 'Manrope' } }),
+}));
 
 // Halfpine R3 (HALFPINE-LEGAL-WORDING-DRAFT-R3-2026-12-20, sha256 69748a7f…dc282, approved by Niko
 // 2026-12-20). Two directions:
@@ -71,6 +79,15 @@ const REWRITTEN: Record<Key, string[]> = {
   ],
 };
 
+/**
+ * Design review W1 (2026-12-21, approved by Niko): the coming-soon heading is now the lowercase
+ * "halfpine" wordmark. The same word, only its case changes; the accessible name stays "Halfpine".
+ * Exactly this pre-R3 block, mapped exactly to its new form; nothing else may change.
+ */
+const RESTYLED: Partial<Record<Key, Record<string, string>>> = {
+  comingSoon: { Halfpine: 'halfpine' },
+};
+
 /** Old wording that must be gone. */
 const REMOVED: Record<Key, string[]> = {
   terms: [
@@ -111,8 +128,9 @@ describe.each(KEYS)('%s page after Halfpine R3', (key) => {
 
   it('keeps every other pre-R3 block word for word', () => {
     const rewritten = REWRITTEN[key];
+    const restyled = RESTYLED[key] ?? {};
     const missing = (pre[key] as string[]).filter(
-      (b) => !rewritten.some((r) => b.startsWith(r)) && !now.includes(b),
+      (b) => !rewritten.some((r) => b.startsWith(r)) && !now.includes(restyled[b] ?? b),
     );
     expect(missing).toEqual([]);
   });
@@ -166,5 +184,30 @@ describe('publication date', () => {
       /^([1-9]|[12]\d|3[01]) (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/,
     );
     expect(allText(TermsPage)).toContain(`Last updated ${R3_PUBLICATION_DATE}`);
+  });
+});
+
+describe('coming-soon heading: the Halfpine wordmark (design review W1)', () => {
+  const html = renderToStaticMarkup(createElement(ComingSoonPage));
+  const h1 = html.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '';
+
+  it('is one h1 named "Halfpine", showing "half" at 800 and "pine" at 400 in Pine', () => {
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(h1).toContain('aria-label="Halfpine"');
+    expect(h1).toContain('font-manrope-test');
+    expect(h1).toContain('color:#2E4A3B');
+    expect(h1).toMatch(/<span style="font-weight:800">half<\/span><span style="font-weight:400">pine<\/span>/);
+    expect(blocks(ComingSoonPage)[1]).toBe('halfpine');
+  });
+
+  it('the restyle maps exactly one pre-R3 block, which really changed', () => {
+    for (const [from, to] of Object.entries(RESTYLED.comingSoon ?? {})) {
+      expect(pre.comingSoon).toContain(from);
+      expect(blocks(ComingSoonPage)).not.toContain(from);
+      expect(blocks(ComingSoonPage)).toContain(to);
+      expect(to.toLowerCase()).toBe(from.toLowerCase());
+    }
+    expect(Object.keys(RESTYLED)).toEqual(['comingSoon']);
+    expect(Object.keys(RESTYLED.comingSoon ?? {})).toHaveLength(1);
   });
 });
