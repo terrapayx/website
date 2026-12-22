@@ -6,8 +6,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { blocks, fold } from '../../legal-text';
 import r3 from '../../r3-approved-text.fixture.json';
+import { HALFPINE_PRODUCT_NAME } from './halfpine-config';
 import { HALFPINE_DEMO, HALFPINE_SCREENSHOTS, HalfpineMedia } from './halfpine-media';
-import HalfpinePage from './page';
+import HalfpinePage, { metadata } from './page';
 
 // next/font/google is a build-time transform (Next's SWC plugin); under vitest the loader is a plain
 // module with no font functions. The wordmark only needs a class name here.
@@ -157,6 +158,32 @@ describe('Halfpine product page: guardrails', () => {
 
   it('has no form, email capture or third-party script', () => {
     expect(html).not.toMatch(/<form|<input|<script/i);
+  });
+});
+
+describe('Halfpine product page: the approved product name (launch follow-up 1)', () => {
+  const NAME = 'Halfpine Irregular Income Budget';
+
+  it('the buy box is headed, visibly, by the product name, above the price', () => {
+    const buy = html.match(/<section aria-labelledby="buy"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const h2 = buy.match(/<h2 id="buy"[^>]*>([\s\S]*?)<\/h2>/);
+    expect(h2?.[1]).toBe(NAME);
+    expect(h2?.[0]).not.toContain('sr-only');
+    expect(buy.indexOf(NAME)).toBeLessThan(buy.indexOf('$9'));
+    expect(rendered).toContain(NAME);
+  });
+
+  it('the page title and the og/twitter titles carry the name', () => {
+    const title = `${NAME}: a budget workbook for irregular income`;
+    expect(metadata.title).toBe(title);
+    expect(metadata.openGraph?.title).toBe(title);
+    expect(metadata.twitter?.title).toBe(title);
+  });
+
+  it('the name comes from the config only (no copy of it in the page source)', () => {
+    expect(HALFPINE_PRODUCT_NAME).toBe(NAME);
+    expect(page).toContain('HALFPINE_PRODUCT_NAME');
+    expect(page).not.toContain('Irregular Income Budget');
   });
 });
 
