@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import Link from 'next/link';
 
-import { HALFPINE_PAYMENT_URL, HALFPINE_PRICE_USD, HALFPINE_VERSION } from './halfpine-config';
+import {
+  HALFPINE_PAYMENT_URL,
+  HALFPINE_PRICE_USD,
+  HALFPINE_PRODUCT_NAME,
+  HALFPINE_VERSION,
+} from './halfpine-config';
 import { HALFPINE_DEMO, HALFPINE_SCREENSHOTS, HalfpineMedia } from './halfpine-media';
 
 // Halfpine product page (plan HALFPINE-PRODUCT-BUILD-PLAN-2026-12-18 §3, Marcus PASS + ADDENDUM-1).
@@ -24,7 +29,8 @@ import { HALFPINE_DEMO, HALFPINE_SCREENSHOTS, HalfpineMedia } from './halfpine-m
 // claims; no reviews or testimonials; no reference price; no ®. Still deliberately absent: email
 // capture, pixels or third-party scripts, a cookie banner.
 
-const TITLE = 'Halfpine: a budget workbook for irregular income';
+// The product name comes from the reviewed config, so the page cannot drift from checkout.
+const TITLE = `${HALFPINE_PRODUCT_NAME}: a budget workbook for irregular income`;
 const DESCRIPTION = `Halfpine is a budget workbook for irregular income, for Google Sheets and Excel. $${HALFPINE_PRICE_USD}. Sold by Terra Pay X, Inc.`;
 const URL = 'https://terrapayx.com/shop/halfpine/';
 
@@ -122,10 +128,11 @@ export default function HalfpinePage() {
           className="mt-10 rounded-2xl border p-6"
           style={{ backgroundColor: CARD, borderColor: RULE }}
         >
-          <h2 id="buy" className="sr-only">
-            Buy Halfpine
+          {/* The product's name as the buyer will see it at checkout, above the price. */}
+          <h2 id="buy" className="text-base font-semibold leading-snug">
+            {HALFPINE_PRODUCT_NAME}
           </h2>
-          <p className={`${wordmark.className} text-5xl font-extrabold tracking-[-0.02em]`}>{PRICE}</p>
+          <p className={`${wordmark.className} mt-2 text-5xl font-extrabold tracking-[-0.02em]`}>{PRICE}</p>
           <p className="mt-2 text-base leading-relaxed">
             One-time purchase. Version {HALFPINE_VERSION}, delivered by email: the Excel file
             attached, plus a link to make your own Google Sheets copy.

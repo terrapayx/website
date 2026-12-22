@@ -9,6 +9,13 @@
 // publication. Change the slug, price or version only together with the matching platform change
 // (PaymentLink, Price, DELIVERY_CONFIG_HALFPINE).
 
+/**
+ * The product's name, exactly as approved (plan ADDENDUM-1 item 1) and as the buyer sees it at
+ * checkout, on the receipt and in the delivery email: the platform Product.name and
+ * DELIVERY_CONFIG_HALFPINE productName, and the name the Terms and Refund Policy use.
+ */
+export const HALFPINE_PRODUCT_NAME = 'Halfpine Irregular Income Budget';
+
 /** Released workbook version, the one DELIVERY_CONFIG_HALFPINE names. */
 export const HALFPINE_VERSION = '1.0.0';
 

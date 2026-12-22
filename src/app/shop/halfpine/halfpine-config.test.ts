@@ -5,10 +5,15 @@ import {
   HALFPINE_PAYMENT_SLUG,
   HALFPINE_PAYMENT_URL,
   HALFPINE_PRICE_USD,
+  HALFPINE_PRODUCT_NAME,
   HALFPINE_VERSION,
 } from './halfpine-config';
 
 describe('Halfpine product config (reviewed values)', () => {
+  it('pins the approved product name (the checkout, receipt, email and Terms name)', () => {
+    expect(HALFPINE_PRODUCT_NAME).toBe('Halfpine Irregular Income Budget');
+  });
+
   it('pins the reviewed slug, price and version', () => {
     expect(HALFPINE_PAYMENT_SLUG).toBe('pay_1C0MHqFXOd');
     expect(HALFPINE_PRICE_USD).toBe(9);
